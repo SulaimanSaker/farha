@@ -1,0 +1,16 @@
+# Architecture decision records
+
+One file per important decision. Accepted decisions are not rewritten; a newer ADR
+supersedes them.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-single-repository.md) | Single repository for web and API | Accepted |
+| [0002](0002-nestjs-mikroorm-postgresql.md) | NestJS, MikroORM and PostgreSQL | Accepted |
+| [0003](0003-guest-checkout.md) | Guest checkout without shopper accounts | Accepted |
+| [0004](0004-aed-in-fils.md) | AED prices stored as whole fils | Accepted |
+| [0005](0005-stripe-test-mode.md) | Stripe test mode | Accepted |
+| [0006](0006-read-only-demo-login.md) | Read-only demo login with masked data | Accepted |
+| [0007](0007-single-ec2-docker-compose.md) | One EC2 server with Docker Compose | Accepted |
+| [0008](0008-ai-assisted-workflow.md) | AI-assisted workflow with human approval | Accepted |
+| [0009](0009-temporary-stock-hold.md) | Hold stock temporarily during payment | Accepted |

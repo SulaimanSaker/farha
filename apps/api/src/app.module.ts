@@ -1,4 +1,8 @@
 import { type DynamicModule, Module } from '@nestjs/common';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { CatalogModule } from './catalog/catalog.module.js';
+import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
+import { validationPipe } from './common/validation.pipe.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
@@ -9,9 +13,13 @@ export class AppModule {
   static register(env: Env): DynamicModule {
     return {
       module: AppModule,
-      imports: [DatabaseModule.register(env.databaseUrl)],
+      imports: [DatabaseModule.register(env.databaseUrl), CatalogModule],
       controllers: [HealthController],
-      providers: [HealthService],
+      providers: [
+        HealthService,
+        { provide: APP_PIPE, useValue: validationPipe },
+        { provide: APP_FILTER, useClass: UnexpectedErrorFilter },
+      ],
     };
   }
 }

@@ -16,6 +16,7 @@ export async function createTemporaryDatabase() {
 
   return {
     orm,
+    url: url.href,
     drop: async () => {
       await orm.close();
       await admin.em.getConnection().execute(`drop database "${name}" with (force)`);

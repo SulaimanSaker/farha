@@ -171,7 +171,7 @@
         {
           "name": "gift_wrap_price_fils_check",
           "expression": "price_fils >= 0",
-          "definition": "CHECK ((price_fils >= 0))",
+          "definition": "check (price_fils >= 0)",
           "columnName": "price_fils"
         }
       ],
@@ -319,6 +319,23 @@
           "enumItems": [],
           "mappedType": "integer"
         },
+        "search_text": {
+          "name": "search_text",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "''",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "slug": {
           "name": "slug",
           "type": "varchar(255)",
@@ -367,6 +384,16 @@
         },
         {
           "columnNames": [
+            "price_fils"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "product_price_fils_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
             "slug"
           ],
           "composite": false,
@@ -380,7 +407,7 @@
         {
           "name": "product_price_fils_check",
           "expression": "price_fils > 0",
-          "definition": "CHECK ((price_fils > 0))",
+          "definition": "check (price_fils > 0)",
           "columnName": "price_fils"
         }
       ],
@@ -566,8 +593,7 @@
           "constraint": true,
           "keyName": "product_image_product_id_position_unique",
           "primary": false,
-          "unique": true,
-          "expression": "CREATE UNIQUE INDEX product_image_product_id_position_unique ON public.product_image USING btree (product_id, \"position\")"
+          "unique": true
         },
         {
           "columnNames": [
@@ -583,8 +609,8 @@
       "checks": [
         {
           "name": "product_image_position_check",
-          "expression": "\"position\" >= 0",
-          "definition": "CHECK ((\"position\" >= 0))",
+          "expression": "position >= 0",
+          "definition": "check (position >= 0)",
           "columnName": "position"
         }
       ],
@@ -905,7 +931,7 @@
         {
           "name": "product_variant_stock_check",
           "expression": "stock >= 0",
-          "definition": "CHECK ((stock >= 0))",
+          "definition": "check (stock >= 0)",
           "columnName": "stock"
         }
       ],

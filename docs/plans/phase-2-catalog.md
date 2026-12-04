@@ -1,6 +1,6 @@
 # Plan: Phase 2, catalog API and shop pages
 
-Status: Approved (2026-12-04)
+Status: Approved (2026-12-04); step 2A built, waiting for review
 
 ## Goal
 
@@ -124,6 +124,17 @@ One branch, AI review and human review per step. Nothing is committed before you
 | 2B | `feat/shop-page` | Shop page, filters, search, states, API connection, browser tests in CI | You can find a gift in both languages |
 | 2C | `feat/product-page` | Product page, variant images | You can view and switch variants in both languages |
 | 2D | `feat/home-page` | Home page, translated error page, 404 tab title, no-JavaScript 404 (fix or document) | The home page matches the approved mockup's style |
+
+Notes from building 2A:
+- Search also ignores hamza on و and ي (ؤ, ئ), not only on ا.
+- The search column fills itself when a product is saved. After migrating an existing
+  database, run `pnpm --filter @farha/api db:seed` to fill the rows already there.
+- A product in a list says `inStock` only; `lowStock` is on its variants.
+- A tag that does not exist, or a lowest price above the highest, gives an empty list
+  rather than an error (accepted at review).
+- Added at review: search ignores punctuation between words and the Arabic article ال on
+  words with at least three letters after it, and treats the Persian and Urdu keyboard
+  letters ی and ک as ي and ك. Other attached words, such as لل and وال, are not removed.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md` and this plan, and record ADRs for
 the web and API connection and for Arabic search.

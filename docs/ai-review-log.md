@@ -16,3 +16,6 @@ Add only things that happened.
 | 2026-12-04 | Unknown addresses containing a dot showed an untranslated English 404 | `code-reviewer` agent, then a failing smoke test | Proxy matcher narrowed; smoke test added |
 | 2026-12-04 | The new page icon linked to an address the proxy redirected to a 404 | Requesting the linked address after the build | Icon moved to the images folder; smoke test requests the linked icon |
 | 2026-12-04 | Staged an `AGENTS.md` that `next dev` had generated, with instructions nobody had reviewed | Reading the list of staged files before committing | Generation turned off (`agentRules: false`) |
+| 2026-12-04 | The API accepted unknown parameters named like object internals (`toString`, `constructor`), because the libraries drop them before checking | A test, then probing the built API | The validation pipe checks these names first; tests added |
+| 2026-12-04 | Changing a product that was not loaded saved an empty search text | `code-reviewer` agent, then a failing test | The stored text is kept when the product text is not loaded |
+| 2026-12-04 | Catalog tests would have passed without the sort tie-breaker, or without filling search text for existing rows | `code-reviewer` agent | Tests added; checked that they fail without the code |

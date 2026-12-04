@@ -1,6 +1,6 @@
 # Plan: Phase 2, catalog API and shop pages
 
-Status: Approved (2026-12-04); step 2A merged, step 2B built and waiting for review
+Status: Approved (2026-12-04); steps 2A and 2B merged, 2C built and waiting for review
 
 ## Goal
 
@@ -157,6 +157,23 @@ Known limits after 2B:
 - The web container needs `API_URL` set at deployment (phase 6).
 - CI does not keep the browser test traces when a test fails.
 - No automated check starts the development servers, and screen readers are untested.
+
+Notes from building 2C:
+- A database seeded before this step needs `pnpm --filter @farha/api db:seed`: the
+  picture files of products with several variants were renamed.
+- The chosen variant is in the address (`?variant=SKU`). Without one, the first variant
+  in stock is shown. Changing it replaces the history entry.
+- A product with one variant shows no choice.
+- "You may also like" shows up to four gifts sharing a mood, and is left out if it cannot
+  load.
+- Gift wrap, card message and "Add to box" from the mockup wait for phase 3. The mockup's
+  extra view pictures are not built: there is one illustration per variant.
+
+Known limits after 2C:
+- If a variant is ever removed from the sample, seeding keeps it and its picture row,
+  which would then point at a deleted file. Admin editing (phase 5) must handle images.
+- A slow "You may also like" request delays the whole product page, by up to 5 seconds.
+  Loading it separately would hide it without JavaScript.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md` and this plan, and record ADRs for
 the web and API connection and for Arabic search.

@@ -7,7 +7,13 @@ import {
   Tag,
 } from '../../catalog/entities/index.js';
 import { buildSearchText } from '../../catalog/search-text.js';
-import { type SampleProduct, sampleGiftWraps, sampleProducts, sampleTags } from './catalog-data.js';
+import {
+  type SampleProduct,
+  sampleGiftWraps,
+  sampleImagePath,
+  sampleProducts,
+  sampleTags,
+} from './catalog-data.js';
 
 /**
  * Writes the sample catalog. Safe to run again: sample rows are found by their natural
@@ -69,24 +75,7 @@ function seedProduct(
   };
   const product = existing ? em.assign(existing, values) : em.create(Product, values);
 
-  for (const { code, ...variant } of sample.variants) {
-    const sku = `${sample.slug}-${code}`.toUpperCase();
-    const variantValues = { ...variant, sku, stock: sample.stock, product };
-    const current = existing?.variants.getItems().find((item) => item.sku === sku);
-    if (current) em.assign(current, variantValues);
-    else em.create(ProductVariant, variantValues);
-  }
-
-  const imageValues = {
-    product,
-    path: `/images/products/${sample.slug}.svg`,
-    altEn: `Illustration of ${sample.nameEn}`,
-    altAr: `رسم توضيحي: ${sample.nameAr}`,
-    position: 0,
-  };
-  const image = existing?.images.getItems().find((item) => item.position === 0);
-  if (image) em.assign(image, imageValues);
-  else em.create(ProductImage, imageValues);
+  seedVariants(em, sample, product, existing);
 
   product.tags.set(
     [
@@ -95,6 +84,38 @@ function seedProduct(
       ...sample.moods.map((slug) => `mood:${slug}`),
     ].map((key) => requireTag(tags, key)),
   );
+}
+
+/** Writes each variant with its own picture, in the order of the sample. */
+function seedVariants(
+  em: EntityManager,
+  sample: SampleProduct,
+  product: Product,
+  existing: Product | undefined,
+): void {
+  const several = sample.variants.length > 1;
+
+  for (const [position, variant] of sample.variants.entries()) {
+    const { code, ...names } = variant;
+    const sku = `${sample.slug}-${code}`.toUpperCase();
+    const variantValues = { ...names, sku, stock: sample.stock, product };
+    const current = existing?.variants.getItems().find((item) => item.sku === sku);
+    const saved = current
+      ? em.assign(current, variantValues)
+      : em.create(ProductVariant, variantValues);
+
+    const imageValues = {
+      product,
+      variant: saved,
+      path: sampleImagePath(sample, variant),
+      altEn: `Illustration of ${sample.nameEn}${several ? `, ${variant.nameEn}` : ''}`,
+      altAr: `رسم توضيحي: ${sample.nameAr}${several ? `، ${variant.nameAr}` : ''}`,
+      position,
+    };
+    const image = existing?.images.getItems().find((item) => item.position === position);
+    if (image) em.assign(image, imageValues);
+    else em.create(ProductImage, imageValues);
+  }
 }
 
 function requireTag(tags: Map<string, Tag>, key: string): Tag {

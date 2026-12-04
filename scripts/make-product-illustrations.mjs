@@ -1,10 +1,13 @@
 // Draws one simple illustration per sample product into the web app's public folder.
 // Run after changing the sample catalog: node scripts/make-product-illustrations.mjs
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { sampleProducts } from '../apps/api/src/database/seed/catalog-data.ts';
+import { sampleImagePath, sampleProducts } from '../apps/api/src/database/seed/catalog-data.ts';
 
+const PUBLIC = new URL('../apps/web/public', import.meta.url).href;
+// This folder holds only what this script draws.
 const OUTPUT = new URL('../apps/web/public/images/products/', import.meta.url);
 
 const PLUM = '#2B1B3D';
@@ -14,6 +17,15 @@ const SUNNY = '#FFC93C';
 const MINT = '#2EC4A6';
 const GRAPE = '#6C4CF1';
 const TINTS = ['#FFD0D2', '#BDEDE3', '#FFE9A8', '#D9CFFF'];
+/** The background that goes with each variant color. */
+const TINT_OF = /** @type {Record<string, string>} */ ({
+  [CORAL]: '#FFD0D2',
+  [MINT]: '#BDEDE3',
+  [SUNNY]: '#FFE9A8',
+  [GRAPE]: '#D9CFFF',
+});
+// For a "Standard" variant that sits beside colored ones, to look unlike all of them.
+const PLAIN_TINT = '#E6DFEF';
 
 /** Shapes on a 100 by 100 canvas. `main` is the product's own color. */
 const SHAPES = /** @type {Record<string, (main: string) => string>} */ ({
@@ -59,14 +71,31 @@ const SHAPES = /** @type {Record<string, (main: string) => string>} */ ({
     `<circle cx="36" cy="22" r="10" fill="${main}"/><circle cx="62" cy="18" r="11" fill="${SUNNY}"/><circle cx="50" cy="32" r="9" fill="${CORAL}"/><rect x="28" y="40" width="44" height="50" rx="10" fill="#FFFFFF"/><rect x="28" y="40" width="44" height="9" fill="${PLUM}"/><rect x="38" y="60" width="24" height="16" rx="3" fill="${main}"/>`,
 });
 
-mkdirSync(OUTPUT, { recursive: true });
-for (const [index, product] of sampleProducts.entries()) {
-  const draw = SHAPES[product.art];
-  if (!draw) throw new Error(`No illustration shape called "${product.art}"`);
-
-  const main = product.variants[0]?.colorHex ?? GRAPE;
-  const tint = TINTS[index % TINTS.length];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${tint}"/><g transform="translate(10 10)">${draw(main)}</g></svg>\n`;
-  writeFileSync(new URL(`${product.slug}.svg`, OUTPUT), svg);
+// Checked first, so that a mistake does not leave the folder half drawn.
+const unknown = sampleProducts.filter((product) => !SHAPES[product.art]);
+if (unknown.length > 0) {
+  throw new Error(`No illustration shape for: ${unknown.map((product) => product.art).join(', ')}`);
 }
-process.stdout.write(`Wrote ${sampleProducts.length} illustrations to ${fileURLToPath(OUTPUT)}\n`);
+
+mkdirSync(OUTPUT, { recursive: true });
+// Removes pictures that are no longer drawn, for example after a variant is renamed.
+for (const file of readdirSync(OUTPUT)) {
+  if (file.endsWith('.svg')) rmSync(join(fileURLToPath(OUTPUT), file));
+}
+
+let count = 0;
+for (const [index, product] of sampleProducts.entries()) {
+  const draw = /** @type {(main: string) => string} */ (SHAPES[product.art]);
+  const several = product.variants.length > 1;
+  const ownTint = TINTS[index % TINTS.length];
+
+  for (const variant of product.variants) {
+    const main = variant.colorHex ?? (several ? PLUM : GRAPE);
+    const matching = variant.colorHex ? TINT_OF[variant.colorHex] : undefined;
+    const tint = matching ?? (several ? PLAIN_TINT : ownTint);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${tint}"/><g transform="translate(10 10)">${draw(main)}</g></svg>\n`;
+    writeFileSync(new URL(`${PUBLIC}${sampleImagePath(product, variant)}`), svg);
+    count += 1;
+  }
+}
+process.stdout.write(`Wrote ${count} illustrations to ${fileURLToPath(OUTPUT)}\n`);

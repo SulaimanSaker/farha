@@ -57,7 +57,7 @@ export function FilterChips({
                   {selected && <span aria-hidden="true">✓ </span>}
                   {tag.name}
                 </LinkPending>
-                {selected && <span className="sr-only">, {text.removeFilter}</span>}
+                {selected && <span className="sr-only">{text.removeFilter}</span>}
               </Link>
             );
           })}

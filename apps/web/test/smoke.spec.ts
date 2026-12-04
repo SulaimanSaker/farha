@@ -119,6 +119,19 @@ describe('built web app', () => {
     expect(html).toContain(`href="/${lang}/shop?recipient=mom"`);
   });
 
+  it.each([
+    ['en', 'We couldn&#x27;t load this gift.'],
+    ['ar', 'تعذّر تحميل هذه الهدية.'],
+  ])('says in /%s that a product could not load', async (lang, error) => {
+    const response = await get(`/${lang}/products/cozy-candle-set?variant=COZY-CANDLE-SET-MNT`);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain(error);
+    // The retry keeps the chosen variant.
+    expect(html).toContain(`href="/${lang}/products/cozy-candle-set?variant=COZY-CANDLE-SET-MNT"`);
+  });
+
   it('tidies the address a form without JavaScript produces', async () => {
     const response = await get('/en/shop?q=mug&min=&max=&sort=newest');
 
@@ -137,7 +150,7 @@ describe('built web app', () => {
   });
 
   it('serves product illustrations without redirecting them', async () => {
-    const response = await get('/images/products/cozy-candle-set.svg');
+    const response = await get('/images/products/cozy-candle-set-ber.svg');
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('image/svg+xml');

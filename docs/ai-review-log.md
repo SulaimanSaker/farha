@@ -23,3 +23,5 @@ Add only things that happened.
 | 2026-12-04 | A new web `dev` script loaded `.env` in a way Next.js cannot pass on, so `pnpm dev:web` would not have started; all checks still passed | Running the development server before review | Script reverted. No automated check starts the development server |
 | 2026-12-04 | The shop's search hint was too faint to read, and the header was too wide for 320px phones | `code-reviewer` agent, then a test at 320px | Placeholder color set; header resized; 320px tests added |
 | 2026-12-04 | Browser tests could act before the page was ready and fail at random; the "Sold out" label was never tested | `code-reviewer` agent | Tests wait for the page; unit test added |
+| 2026-12-05 | Product tests would have passed with broken related gifts or a missing "Sold out", and one could fail at random | `code-reviewer` agent | Unit and render tests added; the browser test waits for the page |
+| 2026-12-05 | Choosing a variant announced nothing to screen readers, and "Try again" forgot the variant | `code-reviewer` agent | The status names the variant; the retry keeps it; tests added |

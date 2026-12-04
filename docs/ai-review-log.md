@@ -13,3 +13,6 @@ Add only things that happened.
 | 2026-12-04 | The migration test compared entities with the snapshot file, not the migrated database, so it could miss a missing migration | Stray snapshot files led to reading the migrator's code | Tests ignore the snapshot; checked that an entity change without a migration now fails |
 | 2026-12-04 | Re-seed test would have passed if re-seeding did nothing; gift wrap prices, tags and most Arabic fields were untested; CI never ran the database commands | `code-reviewer` agent | Tests and CI steps added |
 | 2026-12-04 | Two Arabic mistranslations ("spiced" tea and a teddy bear's bow) and several awkward phrases | `code-reviewer` agent | Wording fixed; a human still reviews all Arabic |
+| 2026-12-04 | Unknown addresses containing a dot showed an untranslated English 404 | `code-reviewer` agent, then a failing smoke test | Proxy matcher narrowed; smoke test added |
+| 2026-12-04 | The new page icon linked to an address the proxy redirected to a 404 | Requesting the linked address after the build | Icon moved to the images folder; smoke test requests the linked icon |
+| 2026-12-04 | Staged an `AGENTS.md` that `next dev` had generated, with instructions nobody had reviewed | Reading the list of staged files before committing | Generation turned off (`agentRules: false`) |

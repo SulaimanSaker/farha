@@ -161,6 +161,20 @@ Notes from building it:
 Done when: both languages render correctly on desktop and phone widths, checked by the
 human.
 
+Notes from building it:
+- Language routes and translations use Next.js itself, with no translation library
+  (ADR 0010).
+- The page shows no navigation or cart yet, because there is nowhere for them to lead.
+- Language switching keeps the path. It does not yet keep a query string; phase 2 filters
+  must.
+- `pnpm test:smoke` checks the built app, and CI runs it and builds both images.
+- Builds download the fonts from Google, so a network failure there fails the build.
+
+Known limits, to handle in phase 2:
+- A 404 page has the right status, but its HTML is empty until JavaScript runs.
+- The 404 page keeps the home page's tab title.
+- There is no translated error page yet.
+
 ### At the end
 Add the real commands to `CLAUDE.md`, update its current state, update
 `docs/architecture.md`, and add any new ADRs.

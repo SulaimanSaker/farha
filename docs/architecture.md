@@ -1,6 +1,8 @@
 # Architecture
 
-Planned design. Nothing here is built yet.
+Built so far (phase 1): the web app skeleton in both languages, the API with a health
+check, and the catalog tables with sample data. The web app does not call the API yet.
+Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
 

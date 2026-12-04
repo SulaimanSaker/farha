@@ -14,3 +14,4 @@ supersedes them.
 | [0007](0007-single-ec2-docker-compose.md) | One EC2 server with Docker Compose | Accepted |
 | [0008](0008-ai-assisted-workflow.md) | AI-assisted workflow with human approval | Accepted |
 | [0009](0009-temporary-stock-hold.md) | Hold stock temporarily during payment | Accepted |
+| [0010](0010-language-routes-without-library.md) | Language routes without a translation library | Accepted |

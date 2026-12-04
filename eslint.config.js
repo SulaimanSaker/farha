@@ -14,6 +14,10 @@ export default defineConfig(
   {
     files: ['**/*.{ts,tsx,mts,cts}'],
     extends: [tseslint.configs.strict],
+    rules: {
+      // NestJS modules are classes that exist only to carry a decorator.
+      '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+    },
   },
   prettier,
 );

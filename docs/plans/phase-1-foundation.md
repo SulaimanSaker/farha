@@ -135,6 +135,7 @@ replaces the root one. So each new app must:
 - NestJS app, validated configuration, health endpoint, Dockerfile
 - Docker Compose PostgreSQL, MikroORM connection
 - PostgreSQL service in CI
+- CI builds the API Docker image (added at review; do the same for the web image in 1D)
 
 Done when: the API starts against the local database and its tests pass.
 

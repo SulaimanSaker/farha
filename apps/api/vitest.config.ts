@@ -9,5 +9,7 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 export default defineConfig({
   test: {
     include: ['src/**/*.spec.ts', 'test/**/*.spec.ts'],
+    // Setting up a temporary database can be slow on a busy CI runner.
+    hookTimeout: 30_000,
   },
 });

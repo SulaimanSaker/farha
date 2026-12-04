@@ -10,3 +10,6 @@ Add only things that happened.
 | 2026-12-04 | A fix for a review finding added the hook's test folders to `.gitignore`, which Prettier also reads, so the hook stopped formatting them | The hook tests failed | Line removed |
 | 2026-12-04 | `GET /health` waited for ever if the database froze without closing its connection; stop and restart tests did not show it | `code-reviewer` agent, then a failing test | Query timeout added; test with a silent relay |
 | 2026-12-04 | The development API listened on every network interface | `code-reviewer` agent | Listens on `127.0.0.1` unless `API_HOST` says otherwise |
+| 2026-12-04 | The migration test compared entities with the snapshot file, not the migrated database, so it could miss a missing migration | Stray snapshot files led to reading the migrator's code | Tests ignore the snapshot; checked that an entity change without a migration now fails |
+| 2026-12-04 | Re-seed test would have passed if re-seeding did nothing; gift wrap prices, tags and most Arabic fields were untested; CI never ran the database commands | `code-reviewer` agent | Tests and CI steps added |
+| 2026-12-04 | Two Arabic mistranslations ("spiced" tea and a teddy bear's bow) and several awkward phrases | `code-reviewer` agent | Wording fixed; a human still reviews all Arabic |

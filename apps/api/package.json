@@ -9,11 +9,16 @@
     "dev": "nest start --watch --env-file ../../.env",
     "start": "node dist/main.js",
     "build": "nest build",
+    "db:migrate": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js migrate",
+    "db:revert": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js revert",
+    "db:create-migration": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js create",
+    "db:seed": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js seed",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "dependencies": {
     "@mikro-orm/core": "7.2.13",
+    "@mikro-orm/migrations": "7.2.13",
     "@mikro-orm/nestjs": "7.1.0",
     "@mikro-orm/postgresql": "7.2.13",
     "@nestjs/common": "12.6.3",

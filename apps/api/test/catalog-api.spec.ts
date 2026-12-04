@@ -77,8 +77,8 @@ describe('GET /products', () => {
       name: 'Cozy candle set',
       priceFils: 10500,
       image: {
-        path: '/images/products/cozy-candle-set.svg',
-        alt: 'Illustration of Cozy candle set',
+        path: '/images/products/cozy-candle-set-ber.svg',
+        alt: 'Illustration of Cozy candle set, Berry',
       },
       inStock: true,
     });
@@ -88,7 +88,7 @@ describe('GET /products', () => {
     const [item] = (await list({ lang: 'ar', q: 'hand-poured candles' })).items;
 
     expect(item?.name).toBe('طقم شموع دافئ');
-    expect(item?.image?.alt).toBe('رسم توضيحي: طقم شموع دافئ');
+    expect(item?.image?.alt).toBe('رسم توضيحي: طقم شموع دافئ، توتي');
   });
 
   it.each(['recipient', 'occasion', 'mood'] as const)('filters by %s', async (type) => {
@@ -465,13 +465,17 @@ describe('GET /products/:slug', () => {
       ['COZY-CANDLE-SET-GRP', 'عنبي'],
       ['COZY-CANDLE-SET-MNT', 'نعناعي'],
     ]);
-    expect(body.images).toEqual([
-      {
-        path: '/images/products/cozy-candle-set.svg',
-        alt: 'رسم توضيحي: طقم شموع دافئ',
-        variantSku: null,
-      },
-    ]);
+    expect(body.images.map((image) => [image.path, image.alt, image.variantSku])).toEqual(
+      [
+        ['ber', 'توتي', 'BER'],
+        ['grp', 'عنبي', 'GRP'],
+        ['mnt', 'نعناعي', 'MNT'],
+      ].map(([file, name, code]) => [
+        `/images/products/cozy-candle-set-${file}.svg`,
+        `رسم توضيحي: طقم شموع دافئ، ${name}`,
+        `COZY-CANDLE-SET-${code}`,
+      ]),
+    );
     expect(body.tags).toContainEqual({ type: 'recipient', slug: 'mom', name: 'أمي' });
   });
 

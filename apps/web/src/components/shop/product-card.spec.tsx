@@ -21,7 +21,9 @@ describe('product card', () => {
     const html = render({});
 
     expect(html).toContain('alt="Illustration of a mug"');
-    expect(html).toContain('>Mug</h2>');
+    const heading = /<h2[^>]*>(.*?)<\/h2>/.exec(html)?.[1];
+    expect(heading).toContain('href="/en/products/mug"');
+    expect(heading).toContain('>Mug<');
     expect(html).toContain('65');
   });
 

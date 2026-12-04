@@ -1,5 +1,5 @@
 import type { EntityName } from '@mikro-orm/core';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -119,16 +119,32 @@ describe('sample catalog', () => {
     }
   });
 
+  it('gives each variant its own picture, which looks different from the others', async () => {
+    for (const product of await loadProducts()) {
+      const images = product.images.getItems();
+      const variants = product.variants.getItems();
+      expect(images.map((image) => image.variant?.id).sort(), product.slug).toEqual(
+        variants.map((variant) => variant.id).sort(),
+      );
+      const drawings = images.map((image) =>
+        readFileSync(fileURLToPath(`${WEB_PUBLIC.href}${image.path}`), 'utf8'),
+      );
+      expect(new Set(drawings).size, product.slug).toBe(variants.length);
+    }
+  });
+
   it('can be seeded again without duplicates or needless updates', async () => {
+    const updateTimes = async () =>
+      (await loadProducts()).map((product) =>
+        [product, ...product.variants, ...product.images].map((row) => row.updatedAt.getTime()),
+      );
     const countsBefore = await rowCounts();
-    const updatedBefore = (await loadProducts()).map((product) => product.updatedAt.getTime());
+    const updatedBefore = await updateTimes();
 
     await seedCatalog(em());
 
     expect(await rowCounts()).toEqual(countsBefore);
-    expect((await loadProducts()).map((product) => product.updatedAt.getTime())).toEqual(
-      updatedBefore,
-    );
+    expect(await updateTimes()).toEqual(updatedBefore);
   });
 });
 
@@ -174,6 +190,28 @@ describe('seeding a catalog that was changed by hand', () => {
 
     await em().nativeDelete(Product, { slug: 'added-by-hand' });
     expect(await rowCounts()).toEqual(countsBefore);
+  });
+});
+
+describe('a database seeded when products had one picture', () => {
+  it('gets a picture for each variant', async () => {
+    const pictures = async () =>
+      (await loadProducts()).map((product) =>
+        product.images
+          .getItems()
+          .sort((a, b) => a.position - b.position)
+          .map((image) => [image.path, image.altEn, image.variant?.id]),
+      );
+    const expected = await pictures();
+    const connection = database.orm.em.getConnection();
+    await connection.execute('delete from product_image where position > 0');
+    await connection.execute(
+      "update product_image set variant_id = null, path = '/old.svg', alt_en = 'Old'",
+    );
+
+    await seedCatalog(em());
+
+    expect(await pictures()).toEqual(expected);
   });
 });
 

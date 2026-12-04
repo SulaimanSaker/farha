@@ -1,21 +1,27 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import type { ProductSummary } from '../../api/catalog';
 import type { Locale } from '../../i18n/config';
 import type { Dictionary } from '../../i18n/dictionaries/en';
 import { formatPrice } from '../../i18n/format';
+import { productHref } from '../../product/variants';
+import { LinkPending } from '../link-pending';
 
-// Not a link yet: product pages arrive in step 2C.
+/** The whole card leads to the product; the link's name is the product's name. */
 export function ProductCard({
   product,
   locale,
   text,
+  heading: Heading = 'h2',
 }: {
   product: ProductSummary;
   locale: Locale;
   text: Dictionary;
+  /** One level below the heading of the list the card is in. */
+  heading?: 'h2' | 'h3';
 }) {
   return (
-    <li className="flex flex-col gap-2 rounded-3xl bg-white p-3">
+    <li className="has-focus-visible:outline-grape relative flex flex-col gap-2 rounded-3xl bg-white p-3 has-focus-visible:outline-3">
       {product.image && (
         <Image
           src={product.image.path}
@@ -27,7 +33,16 @@ export function ProductCard({
           className="aspect-square w-full rounded-2xl"
         />
       )}
-      <h2 className="font-display text-xl leading-snug font-bold">{product.name}</h2>
+      <Heading className="font-display text-xl leading-snug font-bold">
+        <Link
+          href={productHref(locale, product.slug)}
+          prefetch={false}
+          // Stretches the link over the card.
+          className="after:absolute after:inset-0 after:rounded-3xl"
+        >
+          <LinkPending>{product.name}</LinkPending>
+        </Link>
+      </Heading>
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <p className="text-lg font-bold">{formatPrice(product.priceFils, locale)}</p>
         {!product.inStock && (

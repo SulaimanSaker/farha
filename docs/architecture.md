@@ -1,7 +1,8 @@
 # Architecture
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
-data, the catalog API (phase 2, step 2A) and the shop page (step 2B).
+data, the catalog API (phase 2, step 2A), the shop page (step 2B) and the product page
+(step 2C).
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -48,6 +49,13 @@ Caddy
   always shown.
 - The web app has its own copy of the API's response types. The browser tests run both
   together.
+
+## Product page
+
+- `/[lang]/products/[slug]`, rendered on the server like the shop. Unknown, inactive and
+  malformed slugs answer with the translated 404.
+- `?variant=SKU` chooses the variant, as a link, so it works without JavaScript.
+- Each variant has its own picture, linked by `ProductImage.variant`.
 
 ## Product
 

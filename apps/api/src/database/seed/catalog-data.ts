@@ -25,6 +25,12 @@ export interface SampleProduct {
   moods: string[];
 }
 
+/** The picture of one variant, served by the web app. */
+export function sampleImagePath(sample: SampleProduct, variant: SampleVariant): string {
+  const suffix = sample.variants.length > 1 ? `-${variant.code.toLowerCase()}` : '';
+  return `/images/products/${sample.slug}${suffix}.svg`;
+}
+
 export const sampleTags: { type: TagType; slug: string; nameEn: string; nameAr: string }[] = [
   { type: 'recipient', slug: 'mom', nameEn: 'Mom', nameAr: 'أمي' },
   { type: 'recipient', slug: 'friend', nameEn: 'Friend', nameAr: 'صديق' },

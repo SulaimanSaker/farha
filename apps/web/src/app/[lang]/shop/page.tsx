@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { notFound, redirect, unstable_rethrow } from 'next/navigation';
 import { getProducts, getTags, type ProductList, type Tags } from '../../../api/catalog';
 import { LinkPending } from '../../../components/link-pending';
+import { LoadError } from '../../../components/load-error';
 import { FilterChips } from '../../../components/shop/filter-chips';
 import { FiltersArea } from '../../../components/shop/filters-area';
 import { Pagination } from '../../../components/shop/pagination';
@@ -54,13 +55,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<'/[la
       {data ? (
         <Shop locale={lang} query={query} text={text} {...data} />
       ) : (
-        <div role="alert" className="py-16 text-center">
-          <p className="mb-6 text-lg">{text.loadError}</p>
-          {/* A full reload, so that the API really is asked again. */}
-          <a href={shopHref(lang, query)} className={BUTTON}>
-            {text.retry}
-          </a>
-        </div>
+        <LoadError message={text.loadError} retry={text.retry} href={shopHref(lang, query)} />
       )}
     </div>
   );

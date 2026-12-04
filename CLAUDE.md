@@ -5,10 +5,10 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 
 ## Current state
 
-Phase 1 (`docs/plans/phase-1-foundation.md`): steps 1A to 1C are merged. Step 1D (web
-skeleton) is built and reviewed, waiting to be merged. There are no catalog endpoints or shop pages
-yet; those are phase 2. The human reviews each step before it is committed.
-Update this section when a step ends.
+Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
+Next: `docs/plans/phase-2-catalog.md`. Check its status before writing code.
+There are no catalog endpoints or shop pages yet.
+The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
 

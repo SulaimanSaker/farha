@@ -145,6 +145,16 @@ Done when: the API starts against the local database and its tests pass.
 Done when: one command sets up a fresh database with the sample catalog, and the data
 tests pass.
 
+Notes from building it:
+- The one command is `pnpm db:setup`.
+- Entities use MikroORM's `defineEntity`. Migrations are listed in
+  `migrations/index.ts`.
+- The product-tag join table is its own entity, so it can be indexed by tag.
+- Images are in `apps/web/public/images/products/`, ready for step 1D.
+- Seeding again puts sample rows, including stock, back to their sample values.
+- The database does not check that a product has a variant, or that an image's variant
+  belongs to the same product. Admin editing (phase 5) must.
+
 ### 1D. Web skeleton (`feat/web-skeleton`)
 - Next.js, Tailwind theme, fonts, `/en` and `/ar`, placeholder page, Dockerfile
 

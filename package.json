@@ -9,6 +9,7 @@
   "scripts": {
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
+    "db:setup": "pnpm db:up && pnpm --filter @farha/api db:migrate && pnpm --filter @farha/api db:seed",
     "dev:api": "pnpm --filter @farha/api dev",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

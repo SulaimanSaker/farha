@@ -66,6 +66,5 @@ Products and tags are linked many-to-many.
 | How long is the stock hold? | Phase 3 |
 | Can an unpaid order be moved to Packed? (Proposed: no) | Phase 4 |
 | What happens if a payment arrives after its stock hold expired? | Phase 4 |
-| AED prices for products and gift wrap | Phase 1 |
-| Package manager and test tools | Phase 1 |
+| Seeding resets stock, which would break open stock holds. How is it blocked on a live shop? | Phase 3 |
 | AWS region | Phase 6 |

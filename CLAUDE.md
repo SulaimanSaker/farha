@@ -6,8 +6,9 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 ## Current state
 
 Phase 1 in progress (`docs/plans/phase-1-foundation.md`). Step 1A (workspace and checks)
-is merged. Step 1B (API skeleton and local database) is built and reviewed, waiting to be merged.
-There are no tables or features yet. The human reviews each step before it is committed.
+and 1B (API skeleton and local database) are merged. Step 1C (catalog tables and sample data)
+is built and reviewed, waiting to be merged. There are no catalog endpoints or pages yet.
+The human reviews each step before it is committed.
 Update this section when a step ends.
 
 ## Stack
@@ -27,6 +28,9 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 |---|---|
 | `pnpm install` | Install dependencies |
 | `pnpm db:up` / `pnpm db:down` | Start or stop local PostgreSQL |
+| `pnpm db:setup` | Start the database, migrate it and write the sample catalog |
+| `pnpm --filter @farha/api db:create-migration` | Create a migration after an entity change, then add it to `migrations/index.ts` |
+| `node scripts/make-product-illustrations.mjs` | Redraw the sample product images |
 | `pnpm dev:api` | Run the API with reload, on port 3001 (`GET /health`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |

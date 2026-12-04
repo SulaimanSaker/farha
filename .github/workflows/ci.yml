@@ -42,5 +42,15 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Run the database commands, seeding twice
+        run: |
+          pnpm --filter @farha/api db:migrate
+          pnpm --filter @farha/api db:seed
+          pnpm --filter @farha/api db:seed
+      - name: Check the product illustrations are up to date
+        run: |
+          node scripts/make-product-illustrations.mjs
+          git status --porcelain apps/web/public
+          test -z "$(git status --porcelain apps/web/public)"
       - name: Build the API image
         run: docker build -f apps/api/Dockerfile -t farha-api:ci .

@@ -1,6 +1,6 @@
 # Plan: Phase 2, catalog API and shop pages
 
-Status: Approved (2026-12-04); steps 2A and 2B merged, 2C built and waiting for review
+Status: Approved (2026-12-04); steps 2A to 2C merged, 2D built and waiting for review
 
 ## Goal
 
@@ -174,6 +174,21 @@ Known limits after 2C:
   which would then point at a deleted file. Admin editing (phase 5) must handle images.
 - A slow "You may also like" request delays the whole product page, by up to 5 seconds.
   Loading it separately would hide it without JavaScript.
+
+Notes from building 2D:
+- The home page choices are links straight to the filtered shop. The mockup's "choose,
+  then show" step, "Surprise me", the Farfoor chat and the cart wait until they work.
+- `error.tsx` shows a translated page for unplanned failures. A browser test reaches it
+  with a second web app beside an API that answers nonsense.
+- The 404 page now has its own tab title, set by the server and again in the browser,
+  because Next.js redraws the page with the layout's title.
+- Browser tests wait up to 10 seconds: under load, downloading a page's scripts passed
+  the 5-second default about once in 200 runs.
+
+Known limits after phase 2:
+- Without JavaScript the 404 and error screens are empty (the status code is right).
+  Next.js draws them in the browser; changing that means experimental features.
+- The error page covers pages, not a failure in the shared layout.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md` and this plan, and record ADRs for
 the web and API connection and for Arabic search.

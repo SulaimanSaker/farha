@@ -25,3 +25,5 @@ Add only things that happened.
 | 2026-12-04 | Browser tests could act before the page was ready and fail at random; the "Sold out" label was never tested | `code-reviewer` agent | Tests wait for the page; unit test added |
 | 2026-12-05 | Product tests would have passed with broken related gifts or a missing "Sold out", and one could fail at random | `code-reviewer` agent | Unit and render tests added; the browser test waits for the page |
 | 2026-12-05 | Choosing a variant announced nothing to screen readers, and "Try again" forgot the variant | `code-reviewer` agent | The status names the variant; the retry keeps it; tests added |
+| 2026-12-05 | A missing Arabic mood hint passed every check, and an empty shop showed headings with nothing under them | `code-reviewer` agent | Hint keys typed; empty sections hidden; empty-shop test added |
+| 2026-12-05 | Error page and 404 title tests would have passed with a dead "Try again" or no server title | `code-reviewer` agent | Tests check status, direction, retry and the sent title |

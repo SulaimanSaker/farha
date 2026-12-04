@@ -15,3 +15,5 @@ supersedes them.
 | [0008](0008-ai-assisted-workflow.md) | AI-assisted workflow with human approval | Accepted |
 | [0009](0009-temporary-stock-hold.md) | Hold stock temporarily during payment | Accepted |
 | [0010](0010-language-routes-without-library.md) | Language routes without a translation library | Accepted |
+| [0011](0011-server-rendered-pages-call-the-api.md) | Pages rendered on the server, which calls the API | Accepted |
+| [0012](0012-forgiving-search-text-column.md) | Search a normalized text column | Accepted |

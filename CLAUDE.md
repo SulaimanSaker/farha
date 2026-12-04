@@ -5,9 +5,9 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 
 ## Current state
 
-Planning only. There is no application code yet.
-Next: `docs/plans/phase-1-foundation.md` (check its status before writing code).
-Update this section when a phase ends.
+Phase 1 in progress (`docs/plans/phase-1-foundation.md`). Step 1A, the workspace and
+checks, is built, CI not yet verified. There is no application code yet. The human reviews each step before
+it is committed. Update this section when a step ends.
 
 ## Stack
 
@@ -20,7 +20,18 @@ Update this section when a phase ends.
 
 ## Commands
 
-None yet. Phase 1 adds install, dev, lint, typecheck, test and build commands here.
+Node 24 and pnpm 10.
+
+| Command | Does |
+|---|---|
+| `pnpm install` | Install dependencies |
+| `pnpm lint` | ESLint, warnings fail |
+| `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |
+| `pnpm typecheck` | Type check |
+| `pnpm test` | Tests |
+| `pnpm build` | Build the apps (none yet) |
+
+CI runs the same checks. A hook formats and lints each file after an AI edit.
 
 ## Rules that always apply
 

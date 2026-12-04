@@ -1,0 +1,13 @@
+pnpm-lock.yaml
+node_modules/
+dist/
+.next/
+coverage/
+
+# Documents are written by hand and wrapped on purpose
+*.md
+
+# Personal files
+.claude/memory/
+.claude/sessions/
+.claude/settings.local.json

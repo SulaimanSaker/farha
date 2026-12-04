@@ -31,10 +31,14 @@ never happen needs a tool that blocks it.
 |---|---|---|
 | `CLAUDE.md` and `.claude/rules/` | Guidance | In place |
 | Reviewer agent and PR template | Review aid | In place |
-| Hooks for formatting and type checks | Enforced locally | Phase 1 |
-| Permission rules protecting secret files | Enforced locally | Phase 1 |
-| CI: lint, typecheck, tests, build | Enforced on pull requests | Phase 1 |
+| Hook that formats and lints edited files | Enforced locally | In place |
+| Permission rules protecting `.env` files | Enforced locally | In place |
+| CI: lint, format, typecheck, tests, build | Enforced on pull requests | Added, not yet run on GitHub |
 | Branch protection on the main branch | Enforced on GitHub | When the repository is on GitHub |
+
+Limits: the `.env` rules cover listed file names only and do not stop every way of
+reading a file, such as a script run from the shell. Type errors are caught by
+`pnpm typecheck` and CI, not by the hook.
 
 ## Definition of done
 

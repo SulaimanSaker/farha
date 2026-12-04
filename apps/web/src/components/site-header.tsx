@@ -1,23 +1,33 @@
+import Link from 'next/link';
 import { type Locale, otherLocale } from '../i18n/config';
 import { getDictionary } from '../i18n/dictionaries';
 import { LanguageSwitch } from './language-switch';
+import { LinkPending } from './link-pending';
 
 export function SiteHeader({ locale }: { locale: Locale }) {
   const text = getDictionary(locale);
   const other = otherLocale(locale);
 
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-5">
+    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-5 sm:gap-4 sm:px-6">
       <a
         href={`/${locale}`}
-        className="font-display flex min-h-11 items-center text-3xl font-extrabold"
+        className="font-display flex min-h-11 items-center text-2xl font-extrabold sm:text-3xl"
       >
         {text.brand}
         <span lang={other} className="text-grape ms-2">
           {text.brandInOtherScript}
         </span>
       </a>
-      <LanguageSwitch target={other} label={text.languageSwitch} />
+      <div className="flex items-center gap-1 sm:gap-3">
+        <Link
+          href={`/${locale}/shop`}
+          className="inline-flex min-h-11 items-center px-2 text-lg font-bold underline-offset-4 hover:underline"
+        >
+          <LinkPending>{text.navShop}</LinkPending>
+        </Link>
+        <LanguageSwitch target={other} label={text.languageSwitch} />
+      </div>
     </header>
   );
 }

@@ -1,6 +1,7 @@
 // Runs the built app the way a visitor reaches it. Needs "pnpm build" first.
 import { type ChildProcess, spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { createServer as createHttpServer } from 'node:http';
 import { createServer, type AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -19,11 +20,20 @@ async function freePort(): Promise<number> {
   return port;
 }
 
+// Stands in for an API that fails, to show how the pages cope. "pnpm test:e2e" tests
+// them with the real one.
+const brokenApi = createHttpServer((_request, response) => {
+  response.writeHead(500, { 'content-type': 'application/json' }).end('{}');
+});
+
 beforeAll(async () => {
+  await new Promise<void>((resolve) => brokenApi.listen(0, '127.0.0.1', resolve));
+  const apiPort = (brokenApi.address() as AddressInfo).port;
   const port = await freePort();
   origin = `http://127.0.0.1:${port}`;
   server = spawn(process.execPath, [next, 'start', '-H', '127.0.0.1', '-p', `${port}`], {
     cwd: app,
+    env: { ...process.env, API_URL: `http://127.0.0.1:${apiPort}` },
     // Server errors show up in the test output.
     stdio: ['ignore', 'ignore', 'inherit'],
   });
@@ -40,6 +50,7 @@ beforeAll(async () => {
 
 afterAll(() => {
   server.kill();
+  brokenApi.close();
 });
 
 const get = (path: string, headers: Record<string, string> = {}) =>
@@ -92,6 +103,27 @@ describe('built web app', () => {
 
     expect(response.url).toBe(`${origin}/ar/old-page.html`);
     expect(response.status).toBe(404);
+  });
+
+  it.each([
+    ['en', 'We couldn&#x27;t load the gifts.', 'Try again'],
+    ['ar', 'تعذّر تحميل الهدايا.', 'حاول مرة أخرى'],
+  ])('says in /%s that the shop could not load, and offers a retry', async (lang, error, retry) => {
+    const response = await get(`/${lang}/shop?recipient=mom`);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain(error);
+    expect(html).toContain(retry);
+    // The retry keeps what the visitor had chosen.
+    expect(html).toContain(`href="/${lang}/shop?recipient=mom"`);
+  });
+
+  it('tidies the address a form without JavaScript produces', async () => {
+    const response = await get('/en/shop?q=mug&min=&max=&sort=newest');
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe('/en/shop?q=mug');
   });
 
   it('serves the icon that its pages ask for', async () => {

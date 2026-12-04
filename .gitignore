@@ -16,4 +16,6 @@ dist/
 next-env.d.ts
 *.tsbuildinfo
 coverage/
+test-results/
+playwright-report/
 *.log

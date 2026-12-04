@@ -1,6 +1,6 @@
 # Plan: Phase 2, catalog API and shop pages
 
-Status: Approved (2026-12-04); step 2A built, waiting for review
+Status: Approved (2026-12-04); step 2A merged, step 2B built and waiting for review
 
 ## Goal
 
@@ -135,6 +135,28 @@ Notes from building 2A:
 - Added at review: search ignores punctuation between words and the Arabic article ال on
   words with at least three letters after it, and treats the Persian and Urdu keyboard
   letters ی and ک as ي and ك. Other attached words, such as لل and وال, are not removed.
+
+Notes from building 2B:
+- The loading state is the followed link pulsing and the button saying "Searching…".
+  A `loading.tsx` screen would hide the results from visitors without JavaScript.
+- With JavaScript the form builds the tidy address itself. Letting the server redirect
+  redrew the page and lost the keyboard focus.
+- Browser tests use the Chrome already installed, so nothing is downloaded.
+- Product cards are not links yet; 2C adds the product page.
+- The header gained a "Shop" link, and the home page's "opening soon" note became a
+  link to the shop.
+- "Other language" links are relative until the site has a domain (phase 6).
+- Price fields are text fields that also accept Arabic and Persian digits.
+- Added at review: on phones, price, order and tags sit behind a "Filters" button that
+  counts the chosen tags and prices. It uses the CSS `scripting` media query, so without
+  JavaScript (or in a browser too old for the query) everything stays in view.
+
+Known limits after 2B:
+- A mistyped tag in a shared link shows no gifts; "Clear all" is the way out.
+- Text typed while a search is still loading is replaced when the results arrive.
+- The web container needs `API_URL` set at deployment (phase 6).
+- CI does not keep the browser test traces when a test fails.
+- No automated check starts the development servers, and screen readers are untested.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md` and this plan, and record ADRs for
 the web and API connection and for Arabic search.

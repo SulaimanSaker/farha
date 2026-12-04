@@ -1,0 +1,39 @@
+// Browser tests of the built web app and API together. Needs "pnpm build" and a seeded
+// database ("pnpm db:setup"). The tests only read.
+import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const envFile = fileURLToPath(new URL('../../.env', import.meta.url));
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
+// Their own ports, so that running development servers are left alone.
+const API = 'http://127.0.0.1:3101';
+const WEB = 'http://127.0.0.1:3100';
+
+// The Chrome already installed, so that no browser has to be downloaded.
+const channel = 'chrome';
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env['CI']),
+  reporter: 'list',
+  use: { baseURL: WEB, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], channel } },
+    { name: 'phone', use: { ...devices['Pixel 7'], channel } },
+  ],
+  webServer: [
+    {
+      command: 'node ../api/dist/main.js',
+      url: `${API}/health`,
+      env: { PORT: '3101', API_HOST: '127.0.0.1' },
+    },
+    {
+      command: 'node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100',
+      url: `${WEB}/en`,
+      env: { API_URL: API },
+    },
+  ],
+});

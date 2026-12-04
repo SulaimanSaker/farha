@@ -5,9 +5,10 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 
 ## Current state
 
-Phase 1 in progress (`docs/plans/phase-1-foundation.md`). Step 1A, the workspace and
-checks, is built and CI passes on GitHub. There is no application code yet. The human reviews each step before
-it is committed. Update this section when a step ends.
+Phase 1 in progress (`docs/plans/phase-1-foundation.md`). Step 1A (workspace and checks)
+is merged. Step 1B (API skeleton and local database) is built and reviewed, waiting to be merged.
+There are no tables or features yet. The human reviews each step before it is committed.
+Update this section when a step ends.
 
 ## Stack
 
@@ -20,16 +21,18 @@ it is committed. Update this section when a step ends.
 
 ## Commands
 
-Node 24 and pnpm 10.
+Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 
 | Command | Does |
 |---|---|
 | `pnpm install` | Install dependencies |
+| `pnpm db:up` / `pnpm db:down` | Start or stop local PostgreSQL |
+| `pnpm dev:api` | Run the API with reload, on port 3001 (`GET /health`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Tests |
-| `pnpm build` | Build the apps (none yet) |
+| `pnpm test` | Tests (the database must be running) |
+| `pnpm build` | Build the apps |
 
 CI runs the same checks. A hook formats and lints each file after an AI edit.
 

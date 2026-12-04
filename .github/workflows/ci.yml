@@ -12,6 +12,23 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        # Throwaway database that exists only while this job runs.
+        env:
+          POSTGRES_USER: farha
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: farha
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U farha -d farha"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://farha:ci-only@127.0.0.1:5432/farha
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -25,3 +42,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Build the API image
+        run: docker build -f apps/api/Dockerfile -t farha-api:ci .

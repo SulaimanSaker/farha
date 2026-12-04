@@ -7,6 +7,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "dev:api": "pnpm --filter @farha/api dev",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

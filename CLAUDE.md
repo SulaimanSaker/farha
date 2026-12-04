@@ -6,8 +6,8 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 ## Current state
 
 Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
-Phase 2 (`docs/plans/phase-2-catalog.md`): steps 2A (catalog API) and 2B (shop page) are
-merged. Step 2C (product page) is built and waiting for review. Next is 2D (home page).
+Phase 2 (`docs/plans/phase-2-catalog.md`): steps 2A to 2C are merged. Step 2D (home page
+and wrap-up) is built and waiting for review. Next: plan phase 3.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -31,7 +31,7 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm --filter @farha/api db:create-migration` | Create a migration after an entity change, then add it to `migrations/index.ts` |
 | `node scripts/make-product-illustrations.mjs` | Redraw the sample product images |
 | `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`) |
-| `pnpm dev:web` | Run the web app with reload, on port 3000 (shop and product pages need `pnpm dev:api`) |
+| `pnpm dev:web` | Run the web app with reload, on port 3000 (catalog pages need `pnpm dev:api`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |
 | `pnpm typecheck` | Type check |

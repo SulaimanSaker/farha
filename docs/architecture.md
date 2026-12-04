@@ -1,8 +1,7 @@
 # Architecture
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
-data, the catalog API (phase 2, step 2A), the shop page (step 2B) and the product page
-(step 2C).
+data, the catalog API, and the home, shop and product pages (phase 2).
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -37,6 +36,12 @@ Caddy
   descriptions in both languages. Creating or changing a product through the ORM
   updates it; bulk updates that skip the ORM's entities do not. Changing a name or
   description requires loading the whole product first, or the search text goes stale.
+
+## Home page
+
+- Who the gift is for, occasions, the four newest gifts and moods, each a link into the
+  shop or to a product.
+- Unplanned failures show the translated `error.tsx`; unknown addresses the 404 page.
 
 ## Shop page
 

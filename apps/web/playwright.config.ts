@@ -10,6 +10,9 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 // Their own ports, so that running development servers are left alone.
 const API = 'http://127.0.0.1:3101';
 const WEB = 'http://127.0.0.1:3100';
+// A second web app beside an API that answers nonsense, to show the error page.
+const BROKEN_API = 'http://127.0.0.1:3103';
+const BROKEN_WEB = 'http://127.0.0.1:3102';
 
 // The Chrome already installed, so that no browser has to be downloaded.
 const channel = 'chrome';
@@ -19,6 +22,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
   reporter: 'list',
+  // A first visit to a page also downloads its scripts, which is slow on a busy runner.
+  expect: { timeout: 10_000 },
   use: { baseURL: WEB, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel } },
@@ -34,6 +39,13 @@ export default defineConfig({
       command: 'node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100',
       url: `${WEB}/en`,
       env: { API_URL: API },
+    },
+    { command: 'node e2e/broken-api.mjs 3103', url: BROKEN_API },
+    {
+      command: 'node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3102',
+      // The pages themselves fail on purpose, so readiness is asked of a file.
+      url: `${BROKEN_WEB}/images/icon.svg`,
+      env: { API_URL: BROKEN_API },
     },
   ],
 });

@@ -22,8 +22,15 @@ async function freePort(): Promise<number> {
 
 // Stands in for an API that fails, to show how the pages cope. "pnpm test:e2e" tests
 // them with the real one.
-const brokenApi = createHttpServer((_request, response) => {
-  response.writeHead(500, { 'content-type': 'application/json' }).end('{}');
+// A test can also have it answer as a shop with nothing in it.
+let apiState: 'failing' | 'empty' = 'failing';
+const brokenApi = createHttpServer((request, response) => {
+  const empty = request.url?.startsWith('/tags')
+    ? { recipient: [], occasion: [], mood: [] }
+    : { items: [], total: 0, page: 1, pageSize: 4 };
+  response
+    .writeHead(apiState === 'empty' ? 200 : 500, { 'content-type': 'application/json' })
+    .end(JSON.stringify(apiState === 'empty' ? empty : {}));
 });
 
 beforeAll(async () => {
@@ -93,7 +100,8 @@ describe('built web app', () => {
     const response = await get(path);
 
     expect(response.status).toBe(404);
-    expect(await response.text()).toContain(title);
+    // The tab title as the server sends it, not only the words somewhere in the page.
+    expect(await response.text()).toMatch(new RegExp(`<title>${title} · [^<]+</title>`));
   });
 
   it('gives unknown file-like addresses a translated 404 too', async () => {
@@ -137,6 +145,27 @@ describe('built web app', () => {
 
     expect(response.status).toBe(307);
     expect(response.headers.get('location')).toBe('/en/shop?q=mug');
+  });
+
+  it('keeps the home page useful when the API fails', async () => {
+    const html = await (await get('/en')).text();
+
+    expect(html).toContain('Who are you');
+    expect(html).toContain('Browse the gifts');
+    expect(html).toContain('We couldn&#x27;t load the gifts.');
+  });
+
+  it('says the shelves are empty, with no empty sections', async () => {
+    apiState = 'empty';
+    try {
+      const html = await (await get('/en')).text();
+      const visible = html.replace(/<script[\s\S]*?<\/script>/g, '');
+
+      expect(visible).toContain('Our shelves are empty for now.');
+      expect(visible).not.toMatch(/What are we celebrating|Newest gifts|Shop by mood/);
+    } finally {
+      apiState = 'failing';
+    }
   });
 
   it('serves the icon that its pages ask for', async () => {

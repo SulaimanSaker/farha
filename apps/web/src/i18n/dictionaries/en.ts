@@ -1,5 +1,12 @@
 import type { PluralForms } from '../format';
 
+// A short line under each mood. A mood added later shows its name alone.
+const moodHints = {
+  'cozy-night': 'Candles, blankets, warm drinks',
+  'party-time': 'Games and treats',
+  'fresh-start': 'Desk and plant gifts',
+};
+
 const giftCount: PluralForms = { one: '{count} gift', other: '{count} gifts' };
 
 /** English text. It defines which entries every other language must provide. */
@@ -12,7 +19,14 @@ export const en = {
   navShop: 'Shop',
   heroTitle: 'Who are you',
   heroTitleAccent: 'gifting?',
-  heroText: "Soon you'll pick a person, and we'll find something that makes them smile.",
+  heroText: "Pick a person, and we'll find something that makes them smile.",
+  occasionsTitle: 'What are we celebrating?',
+  newestTitle: 'Newest gifts',
+  moodsTitle: 'Shop by mood',
+  moodHints,
+  noGifts: 'Our shelves are empty for now. Please come back soon.',
+  errorTitle: 'Something went wrong',
+  errorText: 'This page could not be shown. Please try again.',
   browseGifts: 'Browse the gifts',
   farfoorGreeting: "Hi, I'm Farfoor!",
   footer: 'A portfolio demo store.',

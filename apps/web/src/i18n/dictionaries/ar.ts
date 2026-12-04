@@ -1,6 +1,12 @@
 import type { PluralForms } from '../format';
 import type { Dictionary } from './en';
 
+const moodHints: Dictionary['moodHints'] = {
+  'cozy-night': 'شموع وأغطية ومشروبات دافئة',
+  'party-time': 'ألعاب وحلويات',
+  'fresh-start': 'هدايا للمكتب ونباتات',
+};
+
 const giftCount: PluralForms = {
   zero: 'لا توجد هدايا',
   one: 'هدية واحدة',
@@ -19,7 +25,14 @@ export const ar: Dictionary = {
   navShop: 'المتجر',
   heroTitle: 'لمن',
   heroTitleAccent: 'ستهدي؟',
-  heroText: 'قريباً ستختار الشخص، وسنجد له هدية ترسم الابتسامة.',
+  heroText: 'اختر الشخص، وسنجد له هدية ترسم الابتسامة.',
+  occasionsTitle: 'بماذا نحتفل؟',
+  newestTitle: 'أحدث الهدايا',
+  moodsTitle: 'تسوّق حسب الأجواء',
+  moodHints,
+  noGifts: 'رفوفنا فارغة حالياً. عُد إلينا قريباً.',
+  errorTitle: 'حدث خطأ ما',
+  errorText: 'تعذّر عرض هذه الصفحة. يرجى المحاولة مرة أخرى.',
   browseGifts: 'تصفّح الهدايا',
   farfoorGreeting: 'أهلاً، أنا فرفور!',
   footer: 'متجر تجريبي ضمن معرض الأعمال.',

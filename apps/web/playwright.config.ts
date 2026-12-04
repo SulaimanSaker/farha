@@ -20,6 +20,8 @@ const channel = 'chrome';
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // More browsers beside the servers slow each other down: measured slower with 6 than 2.
+  workers: 2,
   forbidOnly: Boolean(process.env['CI']),
   reporter: 'list',
   // A first visit to a page also downloads its scripts, which is slow on a busy runner.
@@ -27,7 +29,9 @@ export default defineConfig({
   use: { baseURL: WEB, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel } },
-    { name: 'phone', use: { ...devices['Pixel 7'], channel } },
+    // Behavior is the same on a phone, so only tests tagged @phone run there: those about
+    // screen size or touch, and one main journey a page.
+    { name: 'phone', grep: /@phone/, use: { ...devices['Pixel 7'], channel } },
   ],
   webServer: [
     {

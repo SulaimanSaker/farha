@@ -26,24 +26,28 @@ async function ready(page: Page, selector: string) {
   );
 }
 
-test('is opened from a shop card, wherever the card is pressed', async ({ page }) => {
-  await page.goto('/en/shop?q=hand-poured');
+test(
+  'is opened from a shop card, wherever the card is pressed',
+  { tag: '@phone' },
+  async ({ page }) => {
+    await page.goto('/en/shop?q=hand-poured');
 
-  // The picture, not the name: the whole card is the link.
-  await page.getByRole('img', { name: 'Illustration of Cozy candle set, Berry' }).click({
-    force: true,
-  });
+    // The picture, not the name: the whole card is the link.
+    await page.getByRole('img', { name: 'Illustration of Cozy candle set, Berry' }).click({
+      force: true,
+    });
 
-  await expect(page).toHaveURL(/\/en\/products\/cozy-candle-set$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cozy candle set');
-  await expect(page).toHaveTitle('Cozy candle set · Farha');
-  await expect(page.getByRole('main')).toContainText('AED 105');
-  await expect(page.getByRole('main')).toContainText('Three hand-poured candles');
-  await expect(page.locator('link[hreflang="ar"]')).toHaveAttribute(
-    'href',
-    /\/ar\/products\/cozy-candle-set$/,
-  );
-});
+    await expect(page).toHaveURL(/\/en\/products\/cozy-candle-set$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cozy candle set');
+    await expect(page).toHaveTitle('Cozy candle set · Farha');
+    await expect(page.getByRole('main')).toContainText('AED 105');
+    await expect(page.getByRole('main')).toContainText('Three hand-poured candles');
+    await expect(page.locator('link[hreflang="ar"]')).toHaveAttribute(
+      'href',
+      /\/ar\/products\/cozy-candle-set$/,
+    );
+  },
+);
 
 test('changes the picture with the variant, keeping the keyboard focus', async ({ page }) => {
   await open(page, candle);
@@ -145,17 +149,21 @@ for (const [path, title] of [
 }
 
 for (const lang of ['en', 'ar']) {
-  test(`fits a 320px screen without sideways scrolling in /${lang}`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto(`/${lang}/products/cozy-candle-set`);
-    await expect(related(page)).toBeVisible();
+  test(
+    `fits a 320px screen without sideways scrolling in /${lang}`,
+    { tag: '@phone' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(`/${lang}/products/cozy-candle-set`);
+      await expect(related(page)).toBeVisible();
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
 
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      expect(overflow).toBeLessThanOrEqual(0);
+    },
+  );
 }
 
 test.describe('without JavaScript', () => {

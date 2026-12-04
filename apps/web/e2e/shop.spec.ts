@@ -41,7 +41,7 @@ async function showFilters(page: Page) {
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
 
-test('filters by tags, and takes a filter off again', async ({ page }) => {
+test('filters by tags, and takes a filter off again', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/en/shop');
   await showFilters(page);
   await expect(page.getByRole('status')).toHaveText('30 gifts');
@@ -229,22 +229,26 @@ for (const [lang, width] of [
   ['ar', 320],
 ] as const) {
   const screen = width ? `a ${width}px screen` : 'the screen';
-  test(`fits ${screen} without sideways scrolling in /${lang}`, async ({ page }) => {
-    if (width) await page.setViewportSize({ width, height: 640 });
-    await page.goto(`/${lang}/shop`);
-    await expect(cards(page)).toHaveCount(12);
-    // Measured with the filters open, when the page is at its fullest.
-    await showFilters(page);
+  test(
+    `fits ${screen} without sideways scrolling in /${lang}`,
+    { tag: '@phone' },
+    async ({ page }) => {
+      if (width) await page.setViewportSize({ width, height: 640 });
+      await page.goto(`/${lang}/shop`);
+      await expect(cards(page)).toHaveCount(12);
+      // Measured with the filters open, when the page is at its fullest.
+      await showFilters(page);
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
 
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
+      expect(overflow).toBeLessThanOrEqual(0);
+    },
+  );
 }
 
-test.describe('on a phone', () => {
+test.describe('on a phone', { tag: '@phone' }, () => {
   test.use({ viewport: { width: 390, height: 700 } });
 
   test('shows gifts on the first screen, with the filters closed', async ({ page }) => {
@@ -321,14 +325,18 @@ test.describe('without JavaScript', () => {
     await expect(titles(page)).toHaveText(await apiNames(page, 'q=candle&recipient=mom'));
   });
 
-  test('shows every filter on a phone, with no button to open them', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 700 });
-    await page.goto('/en/shop');
+  test(
+    'shows every filter on a phone, with no button to open them',
+    { tag: '@phone' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 700 });
+      await page.goto('/en/shop');
 
-    await expect(chip(page, 'For whom', 'Mom')).toBeVisible();
-    await expect(page.getByLabel('Highest price (AED)')).toBeVisible();
-    await expect(filtersButton(page)).toBeHidden();
-  });
+      await expect(chip(page, 'For whom', 'Mom')).toBeVisible();
+      await expect(page.getByLabel('Highest price (AED)')).toBeVisible();
+      await expect(filtersButton(page)).toBeHidden();
+    },
+  );
 
   test('shows the results in Arabic too', async ({ page }) => {
     await page.goto('/ar/shop?q=امسيات');

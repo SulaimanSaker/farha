@@ -1,6 +1,6 @@
 # Plan: Phase 2, catalog API and shop pages
 
-Status: Approved (2026-12-04); steps 2A to 2C merged, 2D built and waiting for review
+Status: Done (approved 2026-12-04; steps 2A to 2D merged)
 
 ## Goal
 

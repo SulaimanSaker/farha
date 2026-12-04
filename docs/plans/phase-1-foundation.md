@@ -30,7 +30,7 @@ so each migration can be reviewed with the code that needs it.
 |---|---|
 | Runtime | Node 24, pinned in `.nvmrc` and `package.json` |
 | Packages | pnpm 10 workspaces |
-| Language | TypeScript, strict mode |
+| Language | TypeScript 6.0, strict mode (`typescript-eslint` does not support 7 yet) |
 | Lint and format | ESLint, Prettier |
 | API tests | The runner set up by the NestJS generator, against real PostgreSQL |
 | Web tests | Vitest |
@@ -117,9 +117,19 @@ covered by them.
 - Workspace, TypeScript, ESLint, Prettier, `.gitattributes`, `.nvmrc`, `.env.example`
 - `.claude/settings.json`: block reading and editing real `.env` files; format and lint
   files after edits
-- CI: install, lint, typecheck, test, build
+- CI: install, lint, format check, typecheck, test, build
 
 Done when: all commands pass locally and in CI, and a deliberate lint error makes CI fail.
+
+Verified (2026-12-04): CI passed on the pull request, and failed at `pnpm lint` on commit
+`ceec297`, which added a deliberate error.
+
+### Checks for every new app (1B and 1D)
+The root commands skip an app that lacks a script, and a config file inside an app
+replaces the root one. So each new app must:
+- define `typecheck`, `test` and `build` scripts, including any end-to-end tests
+- extend the root ESLint config, or have none of its own; no Prettier config of its own
+- list generated files in `.prettierignore`
 
 ### 1B. API and database (`feat/api-skeleton`)
 - NestJS app, validated configuration, health endpoint, Dockerfile

@@ -6,7 +6,7 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 ## Current state
 
 Phase 1 in progress (`docs/plans/phase-1-foundation.md`). Step 1A, the workspace and
-checks, is built, CI not yet verified. There is no application code yet. The human reviews each step before
+checks, is built and CI passes on GitHub. There is no application code yet. The human reviews each step before
 it is committed. Update this section when a step ends.
 
 ## Stack

@@ -121,6 +121,9 @@ covered by them.
 
 Done when: all commands pass locally and in CI, and a deliberate lint error makes CI fail.
 
+Verified (2026-12-04): CI passed on the pull request, and failed at `pnpm lint` on commit
+`ceec297`, which added a deliberate error.
+
 ### Checks for every new app (1B and 1D)
 The root commands skip an app that lacks a script, and a config file inside an app
 replaces the root one. So each new app must:

@@ -1,0 +1,113 @@
+// Runs the built app the way a visitor reaches it. Needs "pnpm build" first.
+import { type ChildProcess, spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { createServer, type AddressInfo } from 'node:net';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const app = fileURLToPath(new URL('..', import.meta.url));
+const next = createRequire(import.meta.url).resolve('next/dist/bin/next');
+
+let server: ChildProcess;
+let origin: string;
+
+async function freePort(): Promise<number> {
+  const probe = createServer();
+  await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
+  const { port } = probe.address() as AddressInfo;
+  await new Promise((resolve) => probe.close(resolve));
+  return port;
+}
+
+beforeAll(async () => {
+  const port = await freePort();
+  origin = `http://127.0.0.1:${port}`;
+  server = spawn(process.execPath, [next, 'start', '-H', '127.0.0.1', '-p', `${port}`], {
+    cwd: app,
+    // Server errors show up in the test output.
+    stdio: ['ignore', 'ignore', 'inherit'],
+  });
+
+  const deadline = Date.now() + 30_000;
+  const ready = () =>
+    fetch(`${origin}/en`, { signal: AbortSignal.timeout(5000) }).catch(() => undefined);
+  while (!(await ready())) {
+    if (server.exitCode !== null) throw new Error('The web app stopped. Was it built?');
+    if (Date.now() > deadline) throw new Error('The web app did not start in time');
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+}, 40_000);
+
+afterAll(() => {
+  server.kill();
+});
+
+const get = (path: string, headers: Record<string, string> = {}) =>
+  fetch(`${origin}${path}`, { headers, redirect: 'manual' });
+
+describe('built web app', () => {
+  it.each([
+    ['en', 'ltr', 'Who are you'],
+    ['ar', 'rtl', 'لمن'],
+  ])('serves /%s reading %s', async (lang, dir, heading) => {
+    const response = await get(`/${lang}`);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toMatch(new RegExp(`<html lang="${lang}" dir="${dir}"`));
+    expect(html).toContain(heading);
+  });
+
+  it.each([
+    ['ar-AE,ar;q=0.9', '/ar'],
+    ['en-US', '/en'],
+  ])('sends a "%s" visitor from / to %s', async (language, location) => {
+    const response = await get('/', { 'accept-language': language });
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toMatch(new RegExp(`${location}$`));
+  });
+
+  it('links to the same page in the other language', async () => {
+    expect(await (await get('/en')).text()).toContain('href="/ar"');
+    expect(await (await get('/ar')).text()).toContain('href="/en"');
+  });
+
+  // The visible 404 page is drawn by JavaScript. These check the status and that the
+  // translation is sent, not what a browser without JavaScript would show.
+  it.each([
+    ['/en/nothing-here', 'Page not found'],
+    ['/ar/nothing-here', 'الصفحة غير موجودة'],
+  ])('answers %s with a translated 404', async (path, title) => {
+    const response = await get(path);
+
+    expect(response.status).toBe(404);
+    expect(await response.text()).toContain(title);
+  });
+
+  it('gives unknown file-like addresses a translated 404 too', async () => {
+    const response = await fetch(`${origin}/old-page.html`, {
+      headers: { 'accept-language': 'ar' },
+    });
+
+    expect(response.url).toBe(`${origin}/ar/old-page.html`);
+    expect(response.status).toBe(404);
+  });
+
+  it('serves the icon that its pages ask for', async () => {
+    const html = await (await get('/en')).text();
+    const href = /<link rel="icon" href="([^"]+)"/.exec(html)?.[1];
+
+    const response = await get(href ?? '/no-icon-link');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('image/svg+xml');
+  });
+
+  it('serves product illustrations without redirecting them', async () => {
+    const response = await get('/images/products/cozy-candle-set.svg');
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('image/svg+xml');
+  });
+});

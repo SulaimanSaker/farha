@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+/* Playful Pop. These are the only places the brand colors and fonts are defined. */
+@theme {
+  --color-cream: #fff7ec;
+  --color-plum: #2b1b3d;
+  --color-grape: #6c4cf1;
+  --color-coral: #ff5a5f;
+  --color-sunny: #ffc93c;
+  --color-mint: #2ec4a6;
+  --animate-bob: bob 3s ease-in-out infinite;
+
+  @keyframes bob {
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+}
+
+@theme inline {
+  --font-display: var(--font-baloo), sans-serif;
+  --font-body: var(--font-rubik), sans-serif;
+}
+
+/* Keyboard users always see where they are. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-grape);
+    outline-offset: 3px;
+  }
+}

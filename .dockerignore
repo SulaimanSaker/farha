@@ -6,5 +6,7 @@ docs
 **/dist
 **/.next
 **/coverage
+**/test-results
+**/playwright-report
 **/.env
 **/.env.*

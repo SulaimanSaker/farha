@@ -6,8 +6,8 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 ## Current state
 
 Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
-Phase 2 (`docs/plans/phase-2-catalog.md`): step 2A, the catalog API, is built and waiting
-for review. Next is 2B. There are no shop pages yet.
+Phase 2 (`docs/plans/phase-2-catalog.md`): step 2A (catalog API) is merged. Step 2B (shop
+page) is built and waiting for review. There are no product pages yet.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -31,13 +31,14 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm --filter @farha/api db:create-migration` | Create a migration after an entity change, then add it to `migrations/index.ts` |
 | `node scripts/make-product-illustrations.mjs` | Redraw the sample product images |
 | `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`) |
-| `pnpm dev:web` | Run the web app with reload, on port 3000 (`/en`, `/ar`) |
+| `pnpm dev:web` | Run the web app with reload, on port 3000 (`/en/shop` needs `pnpm dev:api`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |
 | `pnpm typecheck` | Type check |
 | `pnpm test` | Tests (the database must be running) |
 | `pnpm build` | Build the apps |
 | `pnpm test:smoke` | Test the built web app (run `pnpm build` first) |
+| `pnpm test:e2e` | Browser tests of web and API in installed Chrome (needs `pnpm build` and `pnpm db:setup`) |
 
 CI runs the same checks. A hook formats and lints each file after an AI edit.
 

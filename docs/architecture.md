@@ -1,7 +1,7 @@
 # Architecture
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
-data, and the catalog API (phase 2, step 2A). The web app does not call the API yet.
+data, the catalog API (phase 2, step 2A) and the shop page (step 2B).
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -36,6 +36,18 @@ Caddy
   descriptions in both languages. Creating or changing a product through the ORM
   updates it; bulk updates that skip the ORM's entities do not. Changing a name or
   description requires loading the whole product first, or the search text goes stale.
+
+## Shop page
+
+- `/[lang]/shop` is rendered on the server, which calls the API at `API_URL`. The browser
+  does not call the API, so there is no CORS setup. Nothing is cached.
+- Search, filters, order and page are in the address. Invalid values there are ignored.
+- Tags are links and the rest is a GET form, so the page works without JavaScript. There
+  is deliberately no `loading.tsx`: streamed content stays hidden without JavaScript.
+- On phones a "Filters" button opens price, order and tags. Without JavaScript they are
+  always shown.
+- The web app has its own copy of the API's response types. The browser tests run both
+  together.
 
 ## Product
 

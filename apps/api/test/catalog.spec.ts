@@ -177,6 +177,34 @@ describe('seeding a catalog that was changed by hand', () => {
   });
 });
 
+describe('search text', () => {
+  const stored = async () => {
+    const product = await em().findOneOrFail(Product, { slug: 'cozy-candle-set' });
+    return product.searchText;
+  };
+
+  // The rows of a database that existed before the column did.
+  it('is filled in by seeding when it is empty', async () => {
+    await database.orm.em.getConnection().execute("update product set search_text = ''");
+
+    await seedCatalog(em());
+
+    expect(await stored()).toContain('cozy candle set');
+  });
+
+  it('is kept when a product is changed without being loaded', async () => {
+    const before = await stored();
+    const edit = em();
+    const { id } = await edit.findOneOrFail(Product, { slug: 'cozy-candle-set' });
+    const other = em();
+    other.getReference(Product, id).isActive = false;
+    await other.flush();
+
+    expect(await stored()).toBe(before);
+    await seedCatalog(em());
+  });
+});
+
 describe('database rules', () => {
   const run = (sql: string) => database.orm.em.getConnection().execute(sql);
 

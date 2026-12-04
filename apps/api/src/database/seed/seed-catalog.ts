@@ -6,6 +6,7 @@ import {
   ProductVariant,
   Tag,
 } from '../../catalog/entities/index.js';
+import { buildSearchText } from '../../catalog/search-text.js';
 import { type SampleProduct, sampleGiftWraps, sampleProducts, sampleTags } from './catalog-data.js';
 
 /**
@@ -63,6 +64,8 @@ function seedProduct(
     descriptionAr: sample.descriptionAr,
     priceFils: sample.priceFils,
     isActive: true,
+    // Set here too, so that rows written before the column existed are filled in.
+    searchText: buildSearchText(sample),
   };
   const product = existing ? em.assign(existing, values) : em.create(Product, values);
 

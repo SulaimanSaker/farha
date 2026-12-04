@@ -3,6 +3,7 @@ paths:
   - "apps/api/**/*.entity.ts"
   - "apps/api/**/migrations/**"
   - "apps/api/**/seeders/**"
+  - "apps/api/src/database/seed/**"
   - "apps/api/**/*.repository.ts"
 ---
 

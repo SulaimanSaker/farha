@@ -1,6 +1,6 @@
 # Plan: Phase 1, foundation
 
-Status: Approved (2026-12-04)
+Status: Done (approved 2026-12-04; steps 1A to 1D merged)
 
 ## Goal
 

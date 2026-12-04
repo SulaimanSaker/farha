@@ -1,7 +1,7 @@
 # Architecture
 
-Built so far (phase 1): the web app skeleton in both languages, the API with a health
-check, and the catalog tables with sample data. The web app does not call the API yet.
+Built so far: the web app skeleton in both languages, the catalog tables with sample
+data, and the catalog API (phase 2, step 2A). The web app does not call the API yet.
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -15,6 +15,27 @@ Caddy
             │
             └── Stripe (test mode)
 ```
+
+## Catalog API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /products` | A page of active products; filters, search and sorting |
+| `GET /products/:slug` | One active product with variants, images and tags |
+| `GET /tags` | Tags grouped by recipient, occasion and mood |
+
+- `lang` is `en` (default) or `ar`. Money is in fils.
+- Parameters of `GET /products`: `q`, `recipient`, `occasion`, `mood` (repeat to give
+  several), `minPrice`, `maxPrice`, `sort` (`newest`, `price_asc`, `price_desc`), `page`,
+  `pageSize` (12, at most 48).
+- Errors carry a stable `code`: `VALIDATION_FAILED`, `PRODUCT_NOT_FOUND`,
+  `INTERNAL_ERROR`, and the status name (`NOT_FOUND`, `BAD_REQUEST`) for the framework's
+  own errors, such as an unknown address.
+- `page` is at most 10,000 and a price filter at most 100,000,000 fils.
+- Search needs every word and compares simplified text: `product.search_text` holds the names and
+  descriptions in both languages. Creating or changing a product through the ORM
+  updates it; bulk updates that skip the ORM's entities do not. Changing a name or
+  description requires loading the whole product first, or the search text goes stale.
 
 ## Product
 

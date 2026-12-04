@@ -13,6 +13,19 @@ AI writes much of the code. A human decides what gets built and what gets merged
 | 5. Human review | Human reads the pull request | Only the human merges |
 | 6. Record | Update docs, ADRs and the review log | Part of the same pull request |
 
+## Which checks, and when
+
+| When | Run |
+|---|---|
+| While editing | `pnpm check`, and only the test files for what changed |
+| Before a human review | Everything once: `check`, `test`, `build`, `test:smoke`, `test:e2e` |
+| Docker images | Locally only when a Dockerfile or a package changes |
+| On a pull request | CI runs everything, both images included |
+
+One browser test file: `pnpm --filter @farha/web exec playwright test shop.spec.ts`
+(after `pnpm build`). A browser test runs on a phone screen only when tagged `@phone`:
+tag tests about screen size or touch.
+
 ## Roles
 
 | The human | The AI |

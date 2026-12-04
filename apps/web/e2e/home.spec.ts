@@ -6,7 +6,7 @@ const BROKEN_WEB = 'http://127.0.0.1:3102';
 const section = (page: Page, name: string) => page.getByRole('region', { name });
 const recipients = (page: Page, name = 'For whom') => page.getByRole('list', { name });
 
-test('starts a search from who the gift is for', async ({ page }) => {
+test('starts a search from who the gift is for', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/en');
 
   await recipients(page).getByRole('link', { name: 'Mom' }).click();
@@ -71,24 +71,28 @@ test('can be reached with the Tab key and used', async ({ page }) => {
 });
 
 for (const lang of ['en', 'ar']) {
-  test(`fits a 320px screen without sideways scrolling in /${lang}`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto(`/${lang}`);
-    await expect(page.getByRole('heading', { level: 3 })).toHaveCount(4);
+  test(
+    `fits a 320px screen without sideways scrolling in /${lang}`,
+    { tag: '@phone' },
+    async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(`/${lang}`);
+      await expect(page.getByRole('heading', { level: 3 })).toHaveCount(4);
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
 
-    expect(overflow).toBeLessThanOrEqual(0);
-    // No word is cut off inside its tile.
-    const clipped = await page.evaluate(() =>
-      [...document.querySelectorAll('main a')]
-        .filter((link) => link.scrollWidth > link.clientWidth)
-        .map((link) => link.textContent),
-    );
-    expect(clipped).toEqual([]);
-  });
+      expect(overflow).toBeLessThanOrEqual(0);
+      // No word is cut off inside its tile.
+      const clipped = await page.evaluate(() =>
+        [...document.querySelectorAll('main a')]
+          .filter((link) => link.scrollWidth > link.clientWidth)
+          .map((link) => link.textContent),
+      );
+      expect(clipped).toEqual([]);
+    },
+  );
 }
 
 for (const [path, title, heading] of [

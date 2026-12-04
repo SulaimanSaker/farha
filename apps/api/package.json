@@ -14,7 +14,8 @@
     "db:create-migration": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js create",
     "db:seed": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js seed",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:unit": "vitest run src"
   },
   "dependencies": {
     "@mikro-orm/core": "7.2.13",

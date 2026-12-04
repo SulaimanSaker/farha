@@ -6,8 +6,8 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 ## Current state
 
 Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
-Phase 2 (`docs/plans/phase-2-catalog.md`): steps 2A to 2C are merged. Step 2D (home page
-and wrap-up) is built and waiting for review. Next: plan phase 3.
+Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, shop and
+product pages. Next: plan phase 3 (cart and checkout). Nothing can be bought yet.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -35,12 +35,14 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Tests (the database must be running) |
+| `pnpm check` | Quick check while editing: lint, format, types, unit tests |
+| `pnpm test` | All tests but the browser ones (the database must be running) |
 | `pnpm build` | Build the apps |
 | `pnpm test:smoke` | Test the built web app (run `pnpm build` first) |
 | `pnpm test:e2e` | Browser tests of web and API in installed Chrome (needs `pnpm build` and `pnpm db:setup`) |
 
 CI runs the same checks. A hook formats and lints each file after an AI edit.
+Which to run when: `docs/workflow.md`.
 
 ## Rules that always apply
 

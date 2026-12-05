@@ -37,7 +37,8 @@ export default defineConfig({
     {
       command: 'node ../api/test/start-e2e-api.mjs',
       url: `${API}/health`,
-      env: { PORT: '3101', API_HOST: '127.0.0.1' },
+      // WEB_URL: where the stand-in for Stripe sends the shopper back.
+      env: { PORT: '3101', API_HOST: '127.0.0.1', WEB_URL: WEB },
     },
     {
       command: 'node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100',

@@ -12,6 +12,8 @@ export interface ApiChange {
   /** The visitor's address, for the API's rate limit. Null when it is not known. */
   visitor: string | null;
   body?: object;
+  /** Longer than usual for a request the API cannot answer quickly. */
+  timeoutMs?: number;
 }
 
 export type ChangeResult<Body> =
@@ -23,7 +25,7 @@ const unavailable = { ok: false, code: 'UNAVAILABLE', fields: [] as string[] } a
 
 /** Never throws, so that a form can always say what happened and keep its input. */
 export async function sendChange<Body>(change: ApiChange): Promise<ChangeResult<Body>> {
-  const { method, path, locale, token, visitor, body } = change;
+  const { method, path, locale, token, visitor, body, timeoutMs } = change;
   try {
     const response = await apiRequest(`${path}?lang=${locale}`, {
       method,
@@ -33,6 +35,7 @@ export async function sendChange<Body>(change: ApiChange): Promise<ChangeResult<
         ...(body && { 'content-type': 'application/json' }),
       },
       body: body && JSON.stringify(body),
+      timeoutMs,
     });
     const answer: unknown = await response.json();
     if (response.ok) {

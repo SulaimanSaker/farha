@@ -11,7 +11,7 @@ import { Cart } from '../src/cart/entities/index.js';
 import { ProductVariant } from '../src/catalog/entities/index.js';
 import { createApp } from '../src/create-app.js';
 import { seedCatalog } from '../src/database/seed/seed-catalog.js';
-import type { OrderResponse } from '../src/orders/dto/responses.js';
+import type { OrderViewResponse } from '../src/orders/dto/responses.js';
 import { Order } from '../src/orders/entities/index.js';
 import { releaseExpiredHolds } from '../src/orders/release-expired-holds.js';
 import { Payment } from '../src/payments/entities/index.js';
@@ -77,7 +77,7 @@ const details = {
   address: 'Building 1, Test Street',
 };
 
-type Answer = OrderResponse & ErrorBody & { url: string };
+type Answer = OrderViewResponse & ErrorBody & { url: string };
 
 /** An order of 3 of a gift of its own, which had 10. */
 async function newOrder() {
@@ -667,6 +667,75 @@ describe('asking how the payment went', () => {
   });
 });
 
+describe('what the page is told about paying', () => {
+  const told = async ({ number, token }: { number: string; token: string }) => {
+    const read = await call<Answer>('GET', `/orders/${number}`, { token });
+    const asked = await check(number, token);
+    expect(asked.body.payment, 'the check says the same').toBe(read.body.payment);
+    return read.body.payment;
+  };
+
+  it('can be paid, before and after the page is made', async () => {
+    const order = await newOrder();
+    expect(await told(order)).toBe('ready');
+
+    await pay(order.number, order.token);
+
+    expect(await told(order)).toBe('ready');
+  });
+
+  it.each([
+    ['paid', (session: string) => paid(session)],
+    ['closed unpaid', (session: string) => expired(session)],
+  ])('has nothing more to pay once %s', async (_case, end) => {
+    const order = await payingOrder();
+
+    await end(order.session);
+
+    expect(await told(order)).toBe('none');
+  });
+
+  it('cannot be paid once the hold has ended', async () => {
+    const order = await newOrder();
+    await em().nativeUpdate(Order, { number: order.number }, { holdExpiresAt: after(-1) });
+
+    expect(await told(order)).toBe('none');
+  });
+
+  it('cannot be paid once cancelled, even with time left on its hold', async () => {
+    const order = await newOrder();
+    await em().nativeUpdate(Order, { number: order.number }, { status: 'cancelled' });
+
+    expect(await told(order)).toBe('none');
+  });
+
+  it('is owed a refund, then has had it', async () => {
+    const errors = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const order = await payingOrder();
+    await expired(order.session);
+    gateway.refusingRefunds = true;
+    await paid(order.session);
+
+    expect(await told(order)).toBe('refunding');
+
+    gateway.refusingRefunds = false;
+    const asked = await check(order.number, order.token);
+
+    expect(asked.body).toMatchObject({ paymentStatus: 'refunded', payment: 'none' });
+    errors.mockRestore();
+  });
+
+  it('waits for a person after a payment of the wrong amount', async () => {
+    const errors = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const order = await payingOrder();
+
+    await paid(order.session, { amountTotal: 1 });
+
+    expect(await told(order)).toBe('review');
+    errors.mockRestore();
+  });
+});
+
 describe('releasing a hold that has a payment page', () => {
   it('closes the page first, so that nobody can pay it afterwards', async () => {
     const order = await payingOrder();
@@ -800,6 +869,7 @@ describe('without Stripe keys', () => {
       expect([answer.status, answer.body.code]).toEqual([503, 'PAYMENT_UNAVAILABLE']);
       expect([message.status, message.body.code]).toEqual([503, 'PAYMENT_UNAVAILABLE']);
       expect([asked.status, asked.body.paymentStatus]).toEqual([200, 'unpaid']);
+      expect(asked.body.payment).toBe('unavailable');
     } finally {
       await without.app.close();
     }

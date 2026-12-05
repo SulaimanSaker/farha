@@ -5,10 +5,12 @@ import Stripe from 'stripe';
 import type { Lang } from '../catalog/dto/lang.query.js';
 import { apiError } from '../common/api-error.js';
 import { describeError } from '../common/describe-error.js';
-import type { OrderResponse } from '../orders/dto/responses.js';
+import type { OrderResponse, OrderViewResponse } from '../orders/dto/responses.js';
 import { Order } from '../orders/entities/index.js';
 import { findOrderOfBox } from '../orders/find-order-of-box.js';
+import { isUnpaid } from '../orders/is-unpaid.js';
 import { toOrder } from '../orders/to-response.js';
+import { viewOrder } from '../orders/view-order.js';
 import { Payment } from './entities/index.js';
 import { PAYMENTS, type Payments } from './payment-gateway.js';
 import { HOLD_AFTER_SESSION_MINUTES, SESSION_MINUTES } from './payment-limits.js';
@@ -27,9 +29,6 @@ const unavailable = () =>
   );
 const notPayable = () =>
   apiError(HttpStatus.CONFLICT, 'ORDER_NOT_PAYABLE', 'This order cannot be paid');
-
-const isUnpaid = (order: Order) =>
-  order.status === 'placed' && order.paymentStatus === 'unpaid' && !order.stockReleasedAt;
 
 @Injectable()
 export class PaymentsService {
@@ -74,7 +73,7 @@ export class PaymentsService {
   }
 
   /** Asks Stripe how the order's page ended, in case its message is late. */
-  async check(token: string | undefined, number: string, lang: Lang): Promise<OrderResponse> {
+  async check(token: string | undefined, number: string, lang: Lang): Promise<OrderViewResponse> {
     const order = await findOrderOfBox(this.em, token, number);
     const payment = await this.em.findOne(Payment, { order });
     if (payment?.state === 'open') {
@@ -84,7 +83,9 @@ export class PaymentsService {
     } else if (payment?.state === 'refund_due' && this.payments) {
       await tryRefund(this.em, this.payments.gateway, payment.id);
     }
-    return toOrder(await findOrderOfBox(this.em.fork(), token, number), lang);
+    const em = this.em.fork();
+    const settled = await findOrderOfBox(em, token, number);
+    return viewOrder(em, settled, lang, this.payments !== null);
   }
 
   /** A message from Stripe. Nothing in it is believed before the signature is checked. */

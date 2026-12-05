@@ -14,7 +14,7 @@ import type { IncomingMessage } from 'node:http';
 import { CART_TOKEN_HEADER } from '../cart/cart-token.js';
 import { LangQuery } from '../catalog/dto/lang.query.js';
 import { RateLimitGuard } from '../common/rate-limit.guard.js';
-import type { OrderResponse } from '../orders/dto/responses.js';
+import type { OrderViewResponse } from '../orders/dto/responses.js';
 import { NoBodyGuard } from './no-body.guard.js';
 import { PaymentsService } from './payments.service.js';
 
@@ -45,7 +45,7 @@ export class PaymentsController {
     @Headers(CART_TOKEN_HEADER) token: string | undefined,
     @Param('number') number: string,
     @Query() { lang }: LangQuery,
-  ): Promise<OrderResponse> {
+  ): Promise<OrderViewResponse> {
     return this.payments.check(token, number, lang);
   }
 

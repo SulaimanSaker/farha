@@ -24,3 +24,15 @@ export interface OrderResponse {
   totalFils: number;
   items: OrderLineResponse[];
 }
+
+/**
+ * What can be done about paying: `ready` to pay now; `unavailable`, as payments are off;
+ * `refunding` money that came too late; `review`, as a payment did not match and a person
+ * has to look; `none`.
+ */
+export type PaymentStep = 'ready' | 'unavailable' | 'refunding' | 'review' | 'none';
+
+/** What reading an order sends. */
+export interface OrderViewResponse extends OrderResponse {
+  payment: PaymentStep;
+}

@@ -50,6 +50,36 @@ const fieldErrors = {
   address: 'Enter the delivery address.',
 };
 
+const orderStatuses = {
+  placed: 'Placed',
+  packed: 'Packed',
+  shipped: 'Shipped',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+};
+
+// What became of the money, as tracking shows it.
+const paymentStates = {
+  unpaid: 'Not paid',
+  paid: 'Paid',
+  refunding: 'Paid too late. A refund is on its way.',
+  refunded: 'Refunded',
+  review: 'The payment does not match the order. Please do not pay again.',
+};
+
+// Shown next to a field of the tracking form that was refused.
+const trackFieldErrors = {
+  number: 'Enter the order number.',
+  email: 'Enter the email you ordered with.',
+};
+
+// Why no order was shown, by the API's error codes.
+const trackErrors = {
+  ORDER_NOT_FOUND: 'We could not find an order with this number and email. Please check both.',
+  TOO_MANY_REQUESTS: 'Too many tries. Please wait a minute and try again.',
+  UNAVAILABLE: 'We could not look for your order just now. Please try again.',
+};
+
 // Why the payment page could not be opened, by the API's error codes.
 const payErrors = {
   ORDER_NOT_PAYABLE: 'This order can no longer be paid.',
@@ -199,8 +229,24 @@ export const en = {
   refunding: 'Your payment arrived after this order was cancelled. It will be refunded in full.',
   refunded:
     'Your payment arrived after this order was cancelled. It has been refunded in full, which can take a few days to show.',
-  orderKeep: 'You can see this order only in this browser, until you add a new gift.',
+  orderKeep:
+    'This page opens only in this browser, until you add a new gift. Anyone with the order number and your email can see its status and gifts for {days} days on “Track your order”.',
   orderLoadError: "We couldn't load your order.",
+  lastOrder: 'View your last order',
+  trackTitle: 'Track your order',
+  trackIntro:
+    'Enter the order number and the email you ordered with. Tracking works for {days} days after the order. Then the email is erased.',
+  trackEmailLabel: 'Email you ordered with',
+  trackButton: 'Find my order',
+  trackSearching: 'Looking for your order…',
+  trackFieldErrors,
+  trackErrors,
+  statusLabel: 'Status',
+  paymentLabel: 'Payment',
+  orderStatuses,
+  paymentStates,
+  trackPayHere:
+    'To pay, open your gift box in the browser you ordered with and choose “View your last order”. This works until you add a new gift.',
 };
 
 export type Dictionary = typeof en;

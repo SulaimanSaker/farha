@@ -66,3 +66,22 @@ describe('the checkout form', () => {
     }
   });
 });
+
+describe('an empty box', () => {
+  const empty = toBoxView({ items: [], count: 0, totalFils: 0 }, 'en');
+  const pages = (lastOrder?: string) => [
+    renderToStaticMarkup(<GiftBox locale="en" box={empty} lastOrder={lastOrder} />),
+    renderToStaticMarkup(<CheckoutForm locale="en" box={empty} lastOrder={lastOrder} />),
+  ];
+
+  it('offers the last order, on the gift box and at checkout', () => {
+    for (const html of pages('FR-0123456789')) {
+      expect(html).toContain('href="/en/orders/FR-0123456789"');
+      expect(html).toContain(text.lastOrder);
+    }
+  });
+
+  it('offers nothing without one', () => {
+    for (const html of pages()) expect(html).not.toContain(text.lastOrder);
+  });
+});

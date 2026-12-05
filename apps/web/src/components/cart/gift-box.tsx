@@ -8,6 +8,7 @@ import type { Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
 import { formatCount } from '../../i18n/format';
 import { LinkPending } from '../link-pending';
+import { LastOrderLink } from '../order/last-order-link';
 import { BoxLine } from './box-line';
 import { ERROR, MAIN_BUTTON } from './styles';
 
@@ -15,7 +16,16 @@ import { ERROR, MAIN_BUTTON } from './styles';
  * The whole box, with one state for every line: what is said about a change stays on the
  * page after its line is gone.
  */
-export function GiftBox({ locale, box }: { locale: Locale; box: BoxView }) {
+export function GiftBox({
+  locale,
+  box,
+  lastOrder,
+}: {
+  locale: Locale;
+  box: BoxView;
+  /** The number of the order the box became, once it is empty for that reason. */
+  lastOrder?: string | null;
+}) {
   const text = getDictionary(locale);
   const [state, action, pending] = useActionState(changeBox, null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -94,6 +104,7 @@ export function GiftBox({ locale, box }: { locale: Locale; box: BoxView }) {
           <Link href={`/${locale}/shop`} className={MAIN_BUTTON}>
             <LinkPending>{text.browseGifts}</LinkPending>
           </Link>
+          <LastOrderLink locale={locale} number={lastOrder} />
         </div>
       )}
     </div>

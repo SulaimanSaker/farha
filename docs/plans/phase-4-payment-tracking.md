@@ -1,7 +1,7 @@
 # Plan: Phase 4, payment and order tracking
 
-Status: Approved (2026-12-05). Step 4A is done and merged. Step 4B is built and checked
-with a real test payment (2026-12-05), awaiting review.
+Status: Approved (2026-12-05). Steps 4A and 4B are done and merged. Step 4C is built,
+awaiting review.
 
 ## Goal
 
@@ -172,9 +172,9 @@ backend plan and this plan.
 
 - [x] Approve this plan and the `stripe` package
 - [x] Answer the open questions
-- [ ] Before 4A is finished: a Stripe account in test mode; put its test key and webhook
+- [x] Before 4A is finished: a Stripe account in test mode; put its test key and webhook
       secret in `.env` yourself. Never paste them into a chat
-- [ ] Install the Stripe command line tool and sign it in to that account
+- [x] Install the Stripe command line tool and sign it in to that account
 - [ ] Review Arabic text in each step
 
 ## Decided at approval

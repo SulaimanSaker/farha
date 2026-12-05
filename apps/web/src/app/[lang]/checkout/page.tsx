@@ -2,7 +2,7 @@
 // JavaScript.
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { loadBox } from '../../../cart/load';
+import { loadBox, loadLastOrder } from '../../../cart/load';
 import { toBoxView } from '../../../cart/view';
 import { CheckoutForm } from '../../../components/checkout/checkout-form';
 import { LoadError } from '../../../components/load-error';
@@ -23,12 +23,13 @@ export default async function CheckoutPage({ params }: PageProps<'/[lang]/checko
   if (!hasLocale(lang)) notFound();
   const text = getDictionary(lang);
   const cart = await loadBox(lang);
+  const lastOrder = cart?.items.length === 0 ? await loadLastOrder() : null;
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <h1 className="font-display text-4xl font-extrabold md:text-5xl">{text.checkoutTitle}</h1>
       {cart ? (
-        <CheckoutForm locale={lang} box={toBoxView(cart, lang)} />
+        <CheckoutForm locale={lang} box={toBoxView(cart, lang)} lastOrder={lastOrder} />
       ) : (
         <LoadError message={text.boxLoadError} retry={text.retry} href={`/${lang}/checkout`} />
       )}

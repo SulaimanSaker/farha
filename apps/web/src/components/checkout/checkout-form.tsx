@@ -11,11 +11,20 @@ import { getDictionary } from '../../i18n/dictionaries';
 import { formatNumber } from '../../i18n/format';
 import { ERROR, MAIN_BUTTON } from '../cart/styles';
 import { LinkPending } from '../link-pending';
+import { LastOrderLink } from '../order/last-order-link';
 import { OrderLine } from '../order/order-line';
 import { describe, Field, Select, TextArea, TextInput } from './field';
 
 /** What is being ordered, then who it is from and for. Works without JavaScript. */
-export function CheckoutForm({ locale, box }: { locale: Locale; box: BoxView }) {
+export function CheckoutForm({
+  locale,
+  box,
+  lastOrder,
+}: {
+  locale: Locale;
+  box: BoxView;
+  lastOrder?: string | null;
+}) {
   const text = getDictionary(locale);
   const [state, action, pending] = useActionState(submitCheckout, null);
   const form = useRef<HTMLFormElement>(null);
@@ -36,6 +45,7 @@ export function CheckoutForm({ locale, box }: { locale: Locale; box: BoxView }) 
         <Link href={`/${locale}/shop`} className={MAIN_BUTTON}>
           <LinkPending>{text.browseGifts}</LinkPending>
         </Link>
+        <LastOrderLink locale={locale} number={lastOrder} />
       </div>
     );
   }

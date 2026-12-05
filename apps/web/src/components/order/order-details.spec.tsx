@@ -130,6 +130,13 @@ describe('an order', () => {
     expect(html).toContain('The hold on these gifts has ended. This order was cancelled.');
   });
 
+  it.each(['en', 'ar'] as const)('says in /%s who else can see it, and for how long', (locale) => {
+    const html = show({}, before, locale);
+
+    expect(says(html)).toContain(getDictionary(locale).orderKeep.replace('{days}', '30'));
+    expect(html).not.toContain('{days}');
+  });
+
   it('shows its lines, with a message as text', () => {
     const html = show();
 

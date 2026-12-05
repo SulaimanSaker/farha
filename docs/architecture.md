@@ -2,9 +2,8 @@
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
-and guest checkout, API and pages (phase 3), and payment, API and pages (phase 4, steps
-4A and 4B). Order tracking, the admin dashboard, Farfoor and production are planned, not
-built.
+and guest checkout, API and pages (phase 3), and payment and order tracking, API and pages
+(phase 4). The admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
 
@@ -82,6 +81,21 @@ Caddy
   ten random characters. Answers hold no names, emails or addresses. A wrong token or
   number is `ORDER_NOT_FOUND`.
 
+## Tracking API
+
+| Endpoint | Does |
+|---|---|
+| `POST /orders/track` | The order for a `number` and `email`, in `lang` |
+| `GET /orders/latest` | The number of the order this box became |
+
+- Tracking shows status, `payment` (`unpaid`, `paid`, `refunded`, `refunding`, `review`),
+  gifts and total. No names, address or card messages, and no way to pay. `payable`
+  says whether the browser that ordered still can.
+- A wrong number, a wrong email, a badly written number and an erased order all answer
+  `ORDER_NOT_FOUND`. Capitals, spaces in the number and unseen direction marks do not
+  matter. The email is compared, never searched for.
+- At most 10 tries a minute per visitor.
+
 ## Payment API
 
 | Endpoint | Does |
@@ -157,6 +171,15 @@ log failed statements or error details (`compose.yaml`).
 - These two requests wait up to 20 seconds for the API, others 5.
 - Browser tests use a stand-in for Stripe with a payment page of its own
   (`apps/api/test/e2e-stripe.mjs`, port 3104). It exists only in test code.
+
+## Tracking pages
+
+- `/[lang]/track`, linked from the footer. The form is a server action, so neither value
+  is ever in an address; it works without JavaScript. The result is not kept: changing
+  the language or reloading clears it.
+- An empty gift box, and checkout with an empty box, offer "View your last order" to a
+  browser whose box became an order. This is the way back after a checkout that got no
+  answer.
 
 ## Home page
 

@@ -2,6 +2,7 @@
 import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import { type Cart, EMPTY_CART, getCart } from '../api/cart';
+import { getLatestOrderNumber } from '../api/orders';
 import type { Locale } from '../i18n/config';
 import { readBoxToken } from './token';
 
@@ -25,3 +26,20 @@ export const loadBox = cache(async (locale: Locale): Promise<Cart | null> => {
     return null;
   }
 });
+
+/**
+ * The number of the visitor's last order, to offer with an empty box: after a checkout that
+ * got no answer, this is how its order is found. Null when there is none, or none can be
+ * had just now.
+ */
+export async function loadLastOrder(): Promise<string | null> {
+  const token = await readBoxToken();
+  if (!token) return null;
+  try {
+    return await getLatestOrderNumber(token, TIMEOUT_MS);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error('The last order could not load:', error);
+    return null;
+  }
+}

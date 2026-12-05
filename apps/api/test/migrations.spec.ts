@@ -38,6 +38,8 @@ describe('migrations', () => {
       'cart',
       'cart_item',
       'gift_wrap',
+      'order',
+      'order_item',
       'product',
       'product_image',
       'product_tags',
@@ -45,6 +47,11 @@ describe('migrations', () => {
       'tag',
     ]);
     // True would mean an entity changed without a migration being added.
+    expect(await database.orm.migrator.checkSchema()).toBe(false);
+
+    // The newest one on its own, so that an earlier one cannot clean up after it.
+    await database.orm.migrator.down();
+    await database.orm.migrator.up();
     expect(await database.orm.migrator.checkSchema()).toBe(false);
 
     await database.orm.migrator.down({ to: 0 });

@@ -1,18 +1,17 @@
-import { LockMode } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { Lang } from '../catalog/dto/lang.query.js';
 import { GiftWrap, ProductVariant } from '../catalog/entities/index.js';
 import { apiError } from '../common/api-error.js';
-import { CART_DAYS, MAX_LINES, MAX_QUANTITY_PER_LINE } from './cart-limits.js';
+import { cartExpiry, MAX_LINES, MAX_QUANTITY_PER_LINE } from './cart-limits.js';
 import { type LineProblem, lineProblem } from './cart-rules.js';
-import { hashCartToken, isCartToken, newCartToken } from './cart-token.js';
+import { hashCartToken, newCartToken } from './cart-token.js';
 import type { AddItemBody } from './dto/add-item.body.js';
 import type { CartResponse } from './dto/responses.js';
 import { Cart, CartItem } from './entities/index.js';
+import { findCart } from './find-cart.js';
 import { quantityOfVariant, toCart } from './to-response.js';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const ITEM_ID = /^[1-9]\d{0,8}$/;
 
 const giftNotFound = () => apiError(HttpStatus.NOT_FOUND, 'GIFT_NOT_FOUND', 'Gift not found');
@@ -50,7 +49,7 @@ export class CartService {
     lang: Lang,
   ): Promise<{ cart: CartResponse; newToken: string | null }> {
     return this.em.transactional(async (tx) => {
-      const existing = await findCart(tx, token, LockMode.PESSIMISTIC_WRITE);
+      const existing = await findCart(tx, token, { lock: true });
       const newToken = existing ? null : newCartToken();
       const cart = existing ?? createCart(tx, newToken as string);
       const items = existing ? await loadItems(tx, existing) : [];
@@ -123,23 +122,10 @@ export class CartService {
   }
 }
 
-async function findCart(
-  em: EntityManager,
-  token: string | undefined,
-  lockMode?: LockMode.PESSIMISTIC_WRITE,
-): Promise<Cart | null> {
-  if (!token || !isCartToken(token)) return null;
-  return em.findOne(
-    Cart,
-    { tokenHash: hashCartToken(token), expiresAt: { $gt: new Date() } },
-    { lockMode },
-  );
-}
-
 function createCart(em: EntityManager, token: string): Cart {
   return em.create(Cart, {
     tokenHash: hashCartToken(token),
-    expiresAt: new Date(Date.now() + CART_DAYS * DAY_MS),
+    expiresAt: cartExpiry(),
   });
 }
 
@@ -158,7 +144,7 @@ function loadItems(em: EntityManager, cart: Cart): Promise<CartItem[]> {
 
 /** A line of another box answers the same way as a missing one. */
 async function lockItem(em: EntityManager, token: string | undefined, id: string) {
-  const cart = await findCart(em, token, LockMode.PESSIMISTIC_WRITE);
+  const cart = await findCart(em, token, { lock: true });
   const items = cart ? await loadItems(em, cart) : [];
   const item = ITEM_ID.test(id) ? items.find((one) => one.id === Number(id)) : undefined;
   if (!item) throw itemNotFound();

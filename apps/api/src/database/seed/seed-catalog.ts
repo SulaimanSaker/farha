@@ -7,6 +7,7 @@ import {
   Tag,
 } from '../../catalog/entities/index.js';
 import { buildSearchText } from '../../catalog/search-text.js';
+import { Order } from '../../orders/entities/index.js';
 import {
   type SampleProduct,
   sampleGiftWraps,
@@ -18,17 +19,19 @@ import {
 /**
  * Writes the sample catalog. Safe to run again: sample rows are found by their natural
  * keys and put back to the sample values, including stock, tags and being active.
- * Products, variants and wraps that are not part of the sample are left alone.
+ * Products, variants and wraps that are not part of the sample are left alone. Once there
+ * are orders, stock is left as it is, so that stock held for an order is not given twice.
  */
 export async function seedCatalog(em: EntityManager): Promise<void> {
   await em.transactional(async (tx) => {
     const tags = await seedTags(tx);
     await seedGiftWraps(tx);
+    const keepStock = (await tx.count(Order)) > 0;
 
     const existing = await tx.findAll(Product, { populate: ['variants', 'images', 'tags'] });
     const bySlug = new Map(existing.map((product) => [product.slug, product]));
     for (const sample of sampleProducts) {
-      seedProduct(tx, sample, bySlug.get(sample.slug), tags);
+      seedProduct(tx, sample, bySlug.get(sample.slug), tags, keepStock);
     }
   });
 }
@@ -61,6 +64,7 @@ function seedProduct(
   sample: SampleProduct,
   existing: Product | undefined,
   tags: Map<string, Tag>,
+  keepStock: boolean,
 ): void {
   const values = {
     slug: sample.slug,
@@ -75,7 +79,7 @@ function seedProduct(
   };
   const product = existing ? em.assign(existing, values) : em.create(Product, values);
 
-  seedVariants(em, sample, product, existing);
+  seedVariants(em, sample, product, existing, keepStock);
 
   product.tags.set(
     [
@@ -92,14 +96,16 @@ function seedVariants(
   sample: SampleProduct,
   product: Product,
   existing: Product | undefined,
+  keepStock: boolean,
 ): void {
   const several = sample.variants.length > 1;
 
   for (const [position, variant] of sample.variants.entries()) {
     const { code, ...names } = variant;
     const sku = `${sample.slug}-${code}`.toUpperCase();
-    const variantValues = { ...names, sku, stock: sample.stock, product };
     const current = existing?.variants.getItems().find((item) => item.sku === sku);
+    const stock = current && keepStock ? current.stock : sample.stock;
+    const variantValues = { ...names, sku, stock, product };
     const saved = current
       ? em.assign(current, variantValues)
       : em.create(ProductVariant, variantValues);

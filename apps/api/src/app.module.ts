@@ -3,12 +3,15 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { CartModule } from './cart/cart.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
+import { CheckoutModule } from './checkout/checkout.module.js';
 import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
 import { validationPipe } from './common/validation.pipe.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';
+import { OrdersModule } from './orders/orders.module.js';
+import { TasksModule } from './tasks/tasks.module.js';
 
 // Applies only to routes guarded by RateLimitGuard: per visitor and per route.
 const RATE_LIMIT = { ttl: 60_000, limit: 60 };
@@ -23,6 +26,9 @@ export class AppModule {
         ThrottlerModule.forRoot([RATE_LIMIT]),
         CartModule,
         CatalogModule,
+        CheckoutModule,
+        OrdersModule,
+        TasksModule,
       ],
       controllers: [HealthController],
       providers: [

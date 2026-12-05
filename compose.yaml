@@ -4,6 +4,9 @@ name: farha
 services:
   postgres:
     image: postgres:18-alpine
+    # A failed query is not written to the database's log with its values: they can be
+    # names, emails, addresses or card messages. Production needs the same.
+    command: ['postgres', '-c', 'log_min_error_statement=panic', '-c', 'log_error_verbosity=terse']
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}

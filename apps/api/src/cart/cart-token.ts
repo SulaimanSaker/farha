@@ -1,6 +1,9 @@
 // The secret that gives access to one gift box.
 import { createHash, randomBytes } from 'node:crypto';
 
+// A header, never part of an address, so that the token does not end up in logs.
+export const CART_TOKEN_HEADER = 'x-cart-token';
+
 // 256 random bits in base64url.
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 

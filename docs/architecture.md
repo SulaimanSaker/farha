@@ -1,8 +1,8 @@
 # Architecture
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
-data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
-API and pages (phase 3, steps 3A and 3B).
+data, the catalog API, and the home, shop and product pages (phase 2), the gift box API
+and pages, and the checkout API (phase 3, steps 3A to 3C).
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -61,6 +61,38 @@ Caddy
   `NOT_ENOUGH_STOCK`, `QUANTITY_LIMIT`, `CART_FULL`, `TOO_MANY_REQUESTS`.
 - Changes are limited to 60 a minute per visitor and route, counted in memory. The
   visitor's address is taken from `X-Forwarded-For` only from `TRUSTED_PROXIES`.
+
+## Checkout and orders API
+
+No page uses it yet.
+
+| Endpoint | Does |
+|---|---|
+| `POST /checkout` | Turns the box into an order and holds its stock |
+| `GET /orders/:number` | The order, only for the box that made it |
+
+- `POST /checkout` takes `senderName`, `senderEmail`, `recipientName`, `emirate`,
+  `address` and `expectedTotalFils`, the total the shopper saw. It is only compared.
+- One transaction locks the box, then its variants in id order, checks every line, takes
+  the stock and copies names and prices into the order. A second submit gets the same
+  order.
+- Refusals change nothing: `CART_EMPTY`, `CART_NOT_AVAILABLE` (with `lines`: id and
+  problem), `TOTAL_CHANGED` (with the new `totalFils`), `VALIDATION_FAILED`.
+- At most 20 checkouts a minute per visitor.
+- An ordered box is closed and kept 30 days from the order. Order numbers are `FR-` and ten random characters. Answers
+  hold no names, emails or addresses. A wrong token or number is `ORDER_NOT_FOUND`.
+
+## Tasks
+
+The API runs three tasks every minute, each safe to run twice at once:
+
+- Cancels placed, unpaid orders whose 35-minute hold ran out, and returns their stock
+- Erases names, email, address and card messages from orders older than 30 days
+- Deletes expired gift boxes with their lines
+
+Unplanned errors are logged as their type, code and place in the code, never their
+message, which can quote a shopper's details. For the same reason the database does not
+log failed statements or error details (`compose.yaml`).
 
 ## Gift box pages
 

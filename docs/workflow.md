@@ -26,6 +26,18 @@ One browser test file: `pnpm --filter @farha/web exec playwright test shop.spec.
 (after `pnpm build`). A browser test runs on a phone screen only when tagged `@phone`:
 tag tests about screen size or touch.
 
+## Working agreements
+
+- The AI builds one step, then stops. Nothing is committed until the human has
+  reviewed it and asked for the commit.
+- The human opens and merges pull requests. When told a step is merged, the AI
+  checks that it is on `main` before starting more work.
+- After pushing, the AI gives the pull request title and text, ready to paste.
+- Replies are short and in plain English.
+- Items to try come with the complete local address, port included.
+- For the "Human review" section, the AI offers unticked lines. It never states
+  what the human checked.
+
 ## Roles
 
 | The human | The AI |

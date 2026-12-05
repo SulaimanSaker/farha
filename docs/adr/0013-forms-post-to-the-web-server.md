@@ -1,6 +1,6 @@
 # 0013. Forms post to the web server, which calls the API
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-05
 
 ## Context

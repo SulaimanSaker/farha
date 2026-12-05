@@ -8,5 +8,8 @@
 - Keep each change focused. Do not refactor unrelated code in a feature branch.
 - Handle errors where something useful can be done. Never swallow them silently.
 - Never log secrets, passwords, card data or customer personal details.
+- When a change handles personal data or secrets, read the real logs: API, web and
+  database.
+- For an outside library or service, check its current documentation, not memory.
 - Commit messages: `type: short summary` (`feat`, `fix`, `docs`, `test`, `refactor`, `chore`).
 - Branches: `type/short-name`, for example `feat/catalog-search`.

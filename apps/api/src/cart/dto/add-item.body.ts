@@ -1,23 +1,9 @@
-import { Transform, type TransformFnParams } from 'class-transformer';
-import { IsInt, IsOptional, Matches, Max, Min, ValidateBy } from 'class-validator';
-import { cleanCardMessage, countCharacters } from '../card-message.js';
+import { IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
+import { CleanLine, IsTextAtMost } from '../../common/text.js';
 import { MAX_MESSAGE_CHARACTERS, MAX_QUANTITY_PER_LINE } from '../cart-limits.js';
 
 const SKU = /^[A-Za-z0-9_-]{1,255}$/;
 const WRAP_SLUG = /^[a-z0-9-]{1,255}$/;
-
-const toCleanMessage = ({ value }: TransformFnParams): unknown =>
-  typeof value === 'string' ? cleanCardMessage(value) : value;
-
-const IsCardMessage = () =>
-  ValidateBy({
-    name: 'isCardMessage',
-    validator: {
-      validate: (value) =>
-        typeof value === 'string' && countCharacters(value) <= MAX_MESSAGE_CHARACTERS,
-      defaultMessage: () => `message must be text of at most ${MAX_MESSAGE_CHARACTERS} characters`,
-    },
-  });
 
 // There is no price here on purpose: a request that sends one is rejected.
 export class AddItemBody {
@@ -35,7 +21,7 @@ export class AddItemBody {
   wrap?: string | null;
 
   @IsOptional()
-  @Transform(toCleanMessage)
-  @IsCardMessage()
+  @CleanLine()
+  @IsTextAtMost(MAX_MESSAGE_CHARACTERS)
   message?: string | null;
 }

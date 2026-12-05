@@ -10,6 +10,7 @@ import {
   ProductVariant,
   Tag,
 } from '../catalog/entities/index.js';
+import { Order, OrderItem } from '../orders/entities/index.js';
 import { migrationsList } from './migrations/index.js';
 
 const CONNECTION_TIMEOUT_MS = 3000;
@@ -30,7 +31,18 @@ export function ormOptions(
 ) {
   return defineConfig({
     clientUrl: databaseUrl,
-    entities: [Cart, CartItem, GiftWrap, Product, ProductImage, ProductTag, ProductVariant, Tag],
+    entities: [
+      Cart,
+      CartItem,
+      GiftWrap,
+      Order,
+      OrderItem,
+      Product,
+      ProductImage,
+      ProductTag,
+      ProductVariant,
+      Tag,
+    ],
     extensions: [Migrator],
     migrations: {
       // Listed explicitly, so compiled and test runs load exactly the same migrations.

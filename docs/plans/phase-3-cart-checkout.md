@@ -1,6 +1,6 @@
 # Plan: Phase 3, gift box and guest checkout
 
-Status: Approved (2026-12-05); steps 3A and 3B built
+Status: Approved (2026-12-05); steps 3A to 3C built
 
 ## Goal
 
@@ -201,6 +201,29 @@ The `cart` table's link to its order is added by 3C's migration, since orders ar
   checkout.
 - For phase 6: set `WEB_BEHIND_PROXY=true` behind Caddy, and keep the web server
   unreachable from outside it.
+
+## Settled while building 3C
+
+- Checkout closes the box. The next gift starts a new box with a new token, so a browser
+  that stores it can no longer open the earlier order.
+- `POST /checkout` takes the total the shopper saw as `expectedTotalFils`.
+- The emirate is erased with the address.
+- No answer holds names, emails or addresses.
+- Checkout starts the box's 30 days again, so that its order can be read for as long as
+  the order keeps its personal data, however old the box was. Other changes still do not
+  extend a box.
+- The local database does not log failed statements or error details, which hold values.
+- Checkout is limited to 20 a minute per visitor.
+- The tasks run on a timer inside the API, first one minute after it starts.
+- Unplanned errors are logged without their messages.
+- Once there is any order, also a cancelled one, seeding keeps the stock of existing
+  variants.
+- For 3D: show the `lines` of `CART_NOT_AVAILABLE` and the new total of `TOTAL_CHANGED`.
+  The web server must not log what the checkout form holds. Save the cookie again at
+  checkout, so that it lasts as long as the box does.
+- For phase 6: production PostgreSQL needs the same logging settings as `compose.yaml`.
+- For phase 4: a payment must lock the order row before marking it paid, and the open
+  question of a payment that arrives after the release still needs an answer.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md`, the backend plan and this plan.
 

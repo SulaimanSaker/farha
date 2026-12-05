@@ -1,0 +1,26 @@
+// What the checkout and order endpoints send. Text is in the requested language and money
+// is in fils. No names, emails or addresses are sent back.
+import type { OrderStatus, PaymentStatus } from '../order-limits.js';
+
+export interface OrderLineResponse {
+  slug: string;
+  name: string;
+  /** Null when the gift comes in one variant only. */
+  variantName: string | null;
+  priceFils: number;
+  wrap: { name: string; priceFils: number } | null;
+  message: string | null;
+  quantity: number;
+  totalFils: number;
+}
+
+export interface OrderResponse {
+  number: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  placedAt: string;
+  /** Until when the stock is held, while the order is placed and unpaid. */
+  holdExpiresAt: string;
+  totalFils: number;
+  items: OrderLineResponse[];
+}

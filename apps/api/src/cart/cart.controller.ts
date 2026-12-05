@@ -13,13 +13,11 @@ import {
 } from '@nestjs/common';
 import { LangQuery } from '../catalog/dto/lang.query.js';
 import { RateLimitGuard } from '../common/rate-limit.guard.js';
+import { CART_TOKEN_HEADER } from './cart-token.js';
 import { CartService } from './cart.service.js';
 import { AddItemBody } from './dto/add-item.body.js';
 import type { CartResponse } from './dto/responses.js';
 import { UpdateItemBody } from './dto/update-item.body.js';
-
-// A header, never part of an address, so that the token does not end up in logs.
-const TOKEN_HEADER = 'x-cart-token';
 
 @Controller('cart')
 export class CartController {
@@ -27,7 +25,7 @@ export class CartController {
 
   @Get()
   view(
-    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Headers(CART_TOKEN_HEADER) token: string | undefined,
     @Query() { lang }: LangQuery,
   ): Promise<CartResponse> {
     return this.cart.view(token, lang);
@@ -37,20 +35,20 @@ export class CartController {
   @Post('items')
   @UseGuards(RateLimitGuard)
   async add(
-    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Headers(CART_TOKEN_HEADER) token: string | undefined,
     @Query() { lang }: LangQuery,
     @Body() body: AddItemBody,
     @Res({ passthrough: true }) response: { setHeader(name: string, value: string): void },
   ): Promise<CartResponse> {
     const { cart, newToken } = await this.cart.addItem(token, body, lang);
-    if (newToken) response.setHeader(TOKEN_HEADER, newToken);
+    if (newToken) response.setHeader(CART_TOKEN_HEADER, newToken);
     return cart;
   }
 
   @Patch('items/:id')
   @UseGuards(RateLimitGuard)
   update(
-    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Headers(CART_TOKEN_HEADER) token: string | undefined,
     @Param('id') id: string,
     @Query() { lang }: LangQuery,
     @Body() { quantity }: UpdateItemBody,
@@ -61,7 +59,7 @@ export class CartController {
   @Delete('items/:id')
   @UseGuards(RateLimitGuard)
   remove(
-    @Headers(TOKEN_HEADER) token: string | undefined,
+    @Headers(CART_TOKEN_HEADER) token: string | undefined,
     @Param('id') id: string,
     @Query() { lang }: LangQuery,
   ): Promise<CartResponse> {

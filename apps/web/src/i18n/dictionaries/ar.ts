@@ -16,6 +16,26 @@ const giftCount: PluralForms = {
   other: '{count} هدية',
 };
 
+const lineProblems: Dictionary['lineProblems'] = {
+  NOT_SOLD: 'لم تعد هذه الهدية متوفرة للبيع. يرجى إزالتها.',
+  WRAP_NOT_SOLD: 'لم يعد هذا التغليف متوفراً. يرجى إزالة الهدية ثم إضافتها من جديد.',
+  SOLD_OUT: 'نفدت الكمية. يرجى إزالة الهدية.',
+  NOT_ENOUGH_STOCK: 'لا تتوفر لدينا هذه الكمية. يرجى تقليل العدد.',
+};
+
+const boxErrors: Dictionary['boxErrors'] = {
+  GIFT_NOT_FOUND: 'لم تعد هذه الهدية متوفرة للبيع.',
+  WRAP_NOT_FOUND: 'لم يعد هذا التغليف متوفراً. يرجى اختيار غيره.',
+  SOLD_OUT: 'نفدت الكمية من هذه الهدية.',
+  NOT_ENOUGH_STOCK: 'لا تتوفر لدينا هذه الكمية.',
+  QUANTITY_LIMIT: 'الحد الأقصى 10 من الهدية نفسها بالتغليف والرسالة نفسيهما.',
+  CART_FULL: 'صندوق هداياك ممتلئ. يرجى إزالة شيء منه أولاً.',
+  CART_ITEM_NOT_FOUND: 'لم تعد هذه الهدية في صندوقك.',
+  TOO_MANY_REQUESTS: 'تغييرات كثيرة. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.',
+  MESSAGE_TOO_LONG: 'رسالة البطاقة أطول من المسموح.',
+  UNAVAILABLE: 'تعذّر التأكد من تنفيذ العملية. يرجى مراجعة صندوق هداياك قبل المحاولة مرة أخرى.',
+};
+
 export const ar: Dictionary = {
   siteTitle: 'فرحة: هدايا تصنع السعادة',
   siteDescription: 'متجر هدايا تجريبي بالعربية والإنجليزية.',
@@ -75,4 +95,34 @@ export const ar: Dictionary = {
   previousPage: 'السابق',
   nextPage: 'التالي',
   pageOf: 'صفحة {page} من {pages}',
+
+  giftBox: 'صندوق الهدايا',
+  wrapLabel: 'تغليف الهدية',
+  noWrap: 'بدون تغليف',
+  wrapsLoadError: 'تعذّر تحميل خيارات التغليف. ما زال بإمكانك إضافة الهدية.',
+  messageLabel: 'رسالة البطاقة',
+  messagePlaceholder: 'اكتب كلمات لطيفة',
+  messageHint: 'حتى {max} حرفاً.',
+  previewLabel: 'معاينة البطاقة',
+  quantityLabel: 'الكمية',
+  addToBox: 'أضف إلى صندوق الهدايا',
+  adding: 'جارٍ الإضافة…',
+  added: 'أُضيفت الهدية إلى صندوقك.',
+  inBox: 'في صندوقك: {gifts}.',
+  viewBox: 'عرض صندوق الهدايا',
+  emptyBox: 'صندوق هداياك فارغ.',
+  boxLoadError: 'تعذّر تحميل صندوق هداياك.',
+  eachPrice: '{price} للقطعة',
+  wrapLine: 'التغليف: {wrap}',
+  cardLabel: 'رسالة البطاقة',
+  update: 'تحديث',
+  updated: 'تم تحديث الكمية.',
+  remove: 'إزالة',
+  removed: 'أُزيلت الهدية من صندوقك.',
+  working: 'جارٍ الحفظ…',
+  lineTotalLabel: 'مجموع الهدية',
+  boxTotalLabel: 'الإجمالي',
+  checkoutSoon: 'إتمام الطلب غير متاح بعد.',
+  lineProblems,
+  boxErrors,
 };

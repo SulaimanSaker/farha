@@ -149,7 +149,7 @@ function loadItems(em: EntityManager, cart: Cart): Promise<CartItem[]> {
     CartItem,
     { cart },
     {
-      populate: ['variant.product.images', 'wrap'],
+      populate: ['variant.product.images', 'variant.product.variants', 'wrap'],
       orderBy: { id: 'asc' },
       strategy: 'select-in',
     },

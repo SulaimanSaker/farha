@@ -16,6 +16,12 @@ export function formatPrice(fils: number, locale: Locale): string {
   }).format(fils / 100);
 }
 
+const LIST_SEPARATOR: Record<Locale, string> = { en: ', ', ar: '، ' };
+
+/** Several short things in one line, with the language's comma. */
+export const joinList = (parts: string[], locale: Locale): string =>
+  parts.join(LIST_SEPARATOR[locale]);
+
 /** The wordings a language needs for different counts. Arabic has six, English two. */
 export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 

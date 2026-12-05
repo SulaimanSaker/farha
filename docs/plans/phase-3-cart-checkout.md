@@ -1,6 +1,6 @@
 # Plan: Phase 3, gift box and guest checkout
 
-Status: Approved (2026-12-05); step 3A built
+Status: Approved (2026-12-05); steps 3A and 3B built
 
 ## Goal
 
@@ -180,6 +180,27 @@ The `cart` table's link to its order is added by 3C's migration, since orders ar
 - For phase 5: deleting a variant removes it from gift boxes without telling the shopper.
 - For phase 6: in Docker the web server is not this computer. Without `TRUSTED_PROXIES`,
   all visitors would share one limit.
+
+## Settled while building 3B
+
+- The cart's `variantName` is null for a gift with one variant, so that the box names an
+  option only where there was a choice.
+- Quantity is a list from 1 to 10 with an "Update" button, not the mockup's plus and
+  minus buttons, which would not work without JavaScript.
+- The add button shows no total: only the server works out totals.
+- A wrap or message is changed by removing the line and adding it again.
+- With JavaScript off and the API down, the page shows its load error and what was typed
+  stays only in the browser's history, not in the form.
+- When the web server gets no answer to a change, it cannot know whether it happened, so
+  it asks the shopper to check the box before trying again.
+- `WEB_BEHIND_PROXY` says whether the web server may pass on a visitor's address.
+- Below 640px the header shows the gift box as a picture with the number on it, and
+  below 360px the brand in one script only.
+- For 3D: keep `logging.serverFunctions` off, or "next dev" prints what forms hold.
+- For 3D: the box page says checkout is not available yet. Replace that with the way to
+  checkout.
+- For phase 6: set `WEB_BEHIND_PROXY=true` behind Caddy, and keep the web server
+  unreachable from outside it.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md`, the backend plan and this plan.
 

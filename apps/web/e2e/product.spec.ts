@@ -6,6 +6,8 @@ const picture = (page: Page) => page.getByRole('main').getByRole('img').first();
 const option = (page: Page, name: string) =>
   page.getByRole('group', { name: /Option|الخيار/ }).getByRole('link', { name });
 const related = (page: Page) => page.getByRole('region', { name: /You may also like|قد يعجبك/ });
+// The first status on the page; the add form below has its own.
+const stock = (page: Page) => page.getByRole('main').getByRole('status').first();
 
 /**
  * Opens a page and waits until React has taken over its links. React marks the elements
@@ -54,7 +56,7 @@ test('changes the picture with the variant, keeping the keyboard focus', async (
   await expect(picture(page)).toHaveAttribute('src', /cozy-candle-set-ber\.svg$/);
   await expect(option(page, 'Berry')).toHaveAttribute('aria-current', 'true');
 
-  await expect(page.getByRole('status')).toHaveText('Berry: In stock');
+  await expect(stock(page)).toHaveText('Berry: In stock');
 
   await option(page, 'Mint').focus();
   await page.keyboard.press('Enter');
@@ -65,7 +67,7 @@ test('changes the picture with the variant, keeping the keyboard focus', async (
   await expect(option(page, 'Mint')).toHaveAttribute('aria-current', 'true');
   await expect(option(page, 'Mint')).toBeFocused();
   // The same element, with new words, so that screen readers announce the change.
-  await expect(page.getByRole('status')).toHaveText('Mint: In stock');
+  await expect(stock(page)).toHaveText('Mint: In stock');
 });
 
 test('goes back to the filtered shop, not through the variants', async ({ page }) => {
@@ -98,10 +100,10 @@ test('keeps the variant when the language changes', async ({ page }) => {
 test('says how available the gift is', async ({ page }) => {
   await page.goto('/en/products/sweet-treats-box');
   // One variant, so there is no name to say.
-  await expect(page.getByRole('status')).toHaveText('In stock');
+  await expect(stock(page)).toHaveText('In stock');
 
   await page.goto('/en/products/mini-plant-kit');
-  await expect(page.getByRole('status')).toHaveText('Grape: Only a few left');
+  await expect(stock(page)).toHaveText('Grape: Only a few left');
 });
 
 test('offers no choice when there is only one variant', async ({ page }) => {

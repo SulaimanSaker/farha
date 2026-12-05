@@ -1,0 +1,32 @@
+// Starts the built API on a database of its own, made and seeded for each run of the
+// browser tests, so that they never change the development data. Needs "pnpm build".
+// Started by apps/web/playwright.config.ts.
+import { MikroORM } from '@mikro-orm/postgresql';
+import { Buffer } from 'node:buffer';
+import process from 'node:process';
+import { ormOptions } from '../dist/database/orm-options.js';
+import { seedCatalog } from '../dist/database/seed/seed-catalog.js';
+
+const url = new URL(process.env.DATABASE_URL ?? '');
+// Always a name of its own: this database is dropped, so it must not be another one.
+const name = `${url.pathname.slice(1)}_e2e`;
+// PostgreSQL cuts longer names short, which could turn this one into another's.
+if (Buffer.byteLength(name) > 63) throw new Error('The database name is too long');
+// Never drop anything on a server elsewhere.
+if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) {
+  throw new Error('The browser tests only use a database on this computer');
+}
+
+const admin = await MikroORM.init(ormOptions(url.href));
+await admin.em.getConnection().execute(`drop database if exists "${name}" with (force)`);
+await admin.em.getConnection().execute(`create database "${name}"`);
+await admin.close();
+
+url.pathname = `/${name}`;
+const orm = await MikroORM.init(ormOptions(url.href, { limitQueryTime: false }));
+await orm.migrator.up();
+await seedCatalog(orm.em.fork());
+await orm.close();
+
+process.env.DATABASE_URL = url.href;
+await import('../dist/main.js');

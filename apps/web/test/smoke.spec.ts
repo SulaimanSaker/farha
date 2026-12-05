@@ -23,14 +23,30 @@ async function freePort(): Promise<number> {
 // Stands in for an API that fails, to show how the pages cope. "pnpm test:e2e" tests
 // them with the real one.
 // A test can also have it answer as a shop with nothing in it.
-let apiState: 'failing' | 'empty' = 'failing';
+let apiState: 'failing' | 'empty' | 'box' | 'no-wraps' = 'failing';
+const asked: string[] = [];
 const brokenApi = createHttpServer((request, response) => {
+  asked.push(request.url ?? '');
+  const send = (status: number, body: object) =>
+    response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+  // A box of three gifts, or a product whose wraps cannot be loaded.
+  if (apiState === 'box') return send(200, { items: [], count: 3, totalFils: 0 });
+  if (apiState === 'no-wraps' && request.url?.startsWith('/products/')) {
+    const variant = { sku: 'MUG', name: 'Standard', colorHex: null, inStock: true };
+    return send(200, {
+      slug: 'mug',
+      name: 'Mug',
+      description: 'A mug.',
+      priceFils: 100,
+      variants: [variant],
+      images: [],
+      tags: [],
+    });
+  }
   const empty = request.url?.startsWith('/tags')
     ? { recipient: [], occasion: [], mood: [] }
     : { items: [], total: 0, page: 1, pageSize: 4 };
-  response
-    .writeHead(apiState === 'empty' ? 200 : 500, { 'content-type': 'application/json' })
-    .end(JSON.stringify(apiState === 'empty' ? empty : {}));
+  return send(apiState === 'empty' ? 200 : 500, apiState === 'empty' ? empty : {});
 });
 
 beforeAll(async () => {
@@ -62,6 +78,15 @@ afterAll(() => {
 
 const get = (path: string, headers: Record<string, string> = {}) =>
   fetch(`${origin}${path}`, { headers, redirect: 'manual' });
+
+const withBox = { cookie: `farha_box=${'a'.repeat(43)}` };
+
+/** The words of the header's link to the gift box. */
+const boxLinkText = (html: string, lang: string) =>
+  new RegExp(`<a [^>]*href="/${lang}/gift-box"[^>]*>(.*?)</a>`, 's')
+    .exec(/<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? '')?.[1]
+    ?.replace(/<svg[\s\S]*?<\/svg>|<!--.*?-->|<[^>]+>/g, '')
+    .trim();
 
 describe('built web app', () => {
   it.each([
@@ -138,6 +163,55 @@ describe('built web app', () => {
     expect(html).toContain(error);
     // The retry keeps the chosen variant.
     expect(html).toContain(`href="/${lang}/products/cozy-candle-set?variant=COZY-CANDLE-SET-MNT"`);
+  });
+
+  it.each([
+    ['en', 'We couldn&#x27;t load your gift box.', 'Try again'],
+    ['ar', 'تعذّر تحميل صندوق هداياك.', 'حاول مرة أخرى'],
+  ])('says in /%s that the gift box could not load, with no count', async (lang, error, retry) => {
+    const response = await get(`/${lang}/gift-box`, withBox);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain(error);
+    // Inside the error itself: the header links to the same address.
+    const alert = /<div role="alert"[^>]*>(?:(?!<\/div>).)*<\/div>/s.exec(html)?.[0];
+    expect(alert).toContain(retry);
+    expect(alert).toContain(`href="/${lang}/gift-box"`);
+    // The header still leads to the box, with its name and no number.
+    expect(boxLinkText(html, lang)).toBe(lang === 'en' ? 'Gift box' : 'صندوق الهدايا');
+  });
+
+  it('counts the gifts in the header when the box can be loaded', async () => {
+    apiState = 'box';
+    try {
+      const html = await (await get('/en/gift-box', withBox)).text();
+
+      expect(boxLinkText(html, 'en')).toContain('3');
+    } finally {
+      apiState = 'failing';
+    }
+  });
+
+  it('still offers to add a gift when the wraps cannot be loaded', async () => {
+    apiState = 'no-wraps';
+    try {
+      const html = await (await get('/en/products/mug')).text();
+
+      expect(html).toContain('Wrapping choices could not load.');
+      expect(html).toContain('Add to gift box');
+    } finally {
+      apiState = 'failing';
+    }
+  });
+
+  it('shows a new visitor an empty box without asking the API', async () => {
+    asked.length = 0;
+
+    const html = await (await get('/en/gift-box')).text();
+
+    expect(html).toContain('Your gift box is empty.');
+    expect(asked.filter((path) => path.startsWith('/cart'))).toEqual([]);
   });
 
   it('tidies the address a form without JavaScript produces', async () => {

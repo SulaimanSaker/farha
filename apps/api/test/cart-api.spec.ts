@@ -268,6 +268,14 @@ describe('what a gift box shows', () => {
     expect([cart.count, cart.totalFils]).toEqual([3, 32500]);
   });
 
+  it('names no variant for a gift that has only one', async () => {
+    const gift = await makeGift();
+
+    const { body } = await add({ sku: gift.sku });
+
+    expect(body.items[0]?.variantName).toBeNull();
+  });
+
   it('answers in Arabic when asked', async () => {
     const { token } = await newBox({ sku: CANDLE, wrap: 'ribbon-box' });
 

@@ -9,6 +9,28 @@ const moodHints = {
 
 const giftCount: PluralForms = { one: '{count} gift', other: '{count} gifts' };
 
+// Why a line of the gift box cannot be ordered, by the API's problem codes.
+const lineProblems = {
+  NOT_SOLD: 'This gift is no longer sold. Please remove it.',
+  WRAP_NOT_SOLD: 'This wrap is no longer sold. Please remove this gift and add it again.',
+  SOLD_OUT: 'Sold out. Please remove it.',
+  NOT_ENOUGH_STOCK: 'We do not have this many. Please lower the quantity.',
+};
+
+// Why a change to the gift box was refused, by the API's error codes.
+const boxErrors = {
+  GIFT_NOT_FOUND: 'This gift is no longer sold.',
+  WRAP_NOT_FOUND: 'This wrap is no longer sold. Please choose another.',
+  SOLD_OUT: 'This gift is sold out.',
+  NOT_ENOUGH_STOCK: 'We do not have that many in stock.',
+  QUANTITY_LIMIT: 'You can have at most 10 of the same gift, wrap and message.',
+  CART_FULL: 'Your gift box is full. Please remove something first.',
+  CART_ITEM_NOT_FOUND: 'That gift is no longer in your box.',
+  TOO_MANY_REQUESTS: 'Too many changes. Please wait a minute and try again.',
+  MESSAGE_TOO_LONG: 'The card message is too long.',
+  UNAVAILABLE: 'We could not confirm that. Please check your gift box before trying again.',
+};
+
 /** English text. It defines which entries every other language must provide. */
 export const en = {
   siteTitle: 'Farha: gifts that bring joy',
@@ -69,6 +91,36 @@ export const en = {
   previousPage: 'Previous',
   nextPage: 'Next',
   pageOf: 'Page {page} of {pages}',
+
+  giftBox: 'Gift box',
+  wrapLabel: 'Gift wrap',
+  noWrap: 'No wrap',
+  wrapsLoadError: 'Wrapping choices could not load. You can still add the gift.',
+  messageLabel: 'Your card message',
+  messagePlaceholder: 'Write something sweet',
+  messageHint: 'Up to {max} characters.',
+  previewLabel: 'Card preview',
+  quantityLabel: 'Quantity',
+  addToBox: 'Add to gift box',
+  adding: 'Adding…',
+  added: 'Added to your gift box.',
+  inBox: 'In your box: {gifts}.',
+  viewBox: 'View gift box',
+  emptyBox: 'Your gift box is empty.',
+  boxLoadError: "We couldn't load your gift box.",
+  eachPrice: '{price} each',
+  wrapLine: 'Wrap: {wrap}',
+  cardLabel: 'Card message',
+  update: 'Update',
+  updated: 'Quantity updated.',
+  remove: 'Remove',
+  removed: 'Removed from your gift box.',
+  working: 'Saving…',
+  lineTotalLabel: 'Line total',
+  boxTotalLabel: 'Total',
+  checkoutSoon: 'Checkout is not available yet.',
+  lineProblems,
+  boxErrors,
 };
 
 export type Dictionary = typeof en;

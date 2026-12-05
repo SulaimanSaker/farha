@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
-import { getProduct, type ProductDetail } from '../../../../api/catalog';
+import { getGiftWraps, getProduct, type ProductDetail } from '../../../../api/catalog';
+import { AddToBox, type WrapOption } from '../../../../components/cart/add-to-box';
 import { LinkPending } from '../../../../components/link-pending';
 import { LoadError } from '../../../../components/load-error';
 import { AvailabilityStatus } from '../../../../components/product/availability-status';
@@ -16,6 +17,22 @@ import { getDictionary } from '../../../../i18n/dictionaries';
 import type { Dictionary } from '../../../../i18n/dictionaries/en';
 import { formatPrice } from '../../../../i18n/format';
 import { chosenVariant, pictureOf, productHref } from '../../../../product/variants';
+
+/** The gift can be added without a wrap, so a failure here is not the page's. */
+async function loadWraps(locale: Locale): Promise<WrapOption[] | null> {
+  try {
+    const wraps = await getGiftWraps(locale);
+    return wraps.map(({ slug, name, priceFils }) => ({
+      slug,
+      name,
+      price: formatPrice(priceFils, locale),
+    }));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error('The gift wraps could not load:', error);
+    return null;
+  }
+}
 
 /** Asked once per request, for both the page and its title. */
 const loadProduct = cache(async (slug: string, locale: Locale) => {
@@ -58,6 +75,7 @@ export default async function ProductPage({
     return <LoadError message={text.productLoadError} retry={text.retry} href={href} />;
   }
   if (!product) notFound();
+  const wraps = await loadWraps(lang);
 
   return (
     <div className="flex flex-col gap-12">
@@ -72,7 +90,7 @@ export default async function ProductPage({
           <li aria-current="page">{product.name}</li>
         </ol>
       </nav>
-      <Details locale={lang} product={product} wanted={wanted} text={text} />
+      <Details locale={lang} product={product} wanted={wanted} wraps={wraps} text={text} />
       <RelatedGifts product={product} locale={lang} text={text} />
     </div>
   );
@@ -82,11 +100,13 @@ function Details({
   locale,
   product,
   wanted,
+  wraps,
   text,
 }: {
   locale: Locale;
   product: ProductDetail;
   wanted: string | string[] | undefined;
+  wraps: WrapOption[] | null;
   text: Dictionary;
 }) {
   const variant = chosenVariant(product.variants, wanted);
@@ -121,6 +141,16 @@ function Details({
             variants={product.variants}
             chosen={choice}
             text={text}
+          />
+        )}
+        {variant && (
+          // Kept while variants change, so that a typed message is not lost.
+          <AddToBox
+            key={product.slug}
+            locale={locale}
+            sku={variant.sku}
+            inStock={variant.inStock}
+            wraps={wraps}
           />
         )}
       </div>

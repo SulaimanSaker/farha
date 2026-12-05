@@ -48,7 +48,7 @@ jobs:
           pnpm --filter @farha/api db:migrate
           pnpm --filter @farha/api db:seed
           pnpm --filter @farha/api db:seed
-      # Needs the build and the seeded database. Uses the Chrome the runner comes with.
+      # Needs the build; makes its own database. Uses the Chrome the runner comes with.
       - run: pnpm test:e2e
       - name: Check the product illustrations are up to date
         run: |

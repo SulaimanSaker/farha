@@ -9,8 +9,8 @@ Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
 Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, shop and
 product pages.
 Phase 3 is in progress (`docs/plans/phase-3-cart-checkout.md`; check its status before
-writing code): step 3A, the gift box API, is built. No page uses it yet, and nothing can
-be bought.
+writing code): steps 3A and 3B, the gift box API and pages, are built. No order can be
+placed and nothing can be bought yet.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -42,7 +42,7 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm test` | All tests but the browser ones (the database must be running) |
 | `pnpm build` | Build the apps |
 | `pnpm test:smoke` | Test the built web app (run `pnpm build` first) |
-| `pnpm test:e2e` | Browser tests of web and API in installed Chrome (needs `pnpm build` and `pnpm db:setup`) |
+| `pnpm test:e2e` | Browser tests of web and API in installed Chrome (needs `pnpm build` and `pnpm db:up`; they use a database of their own) |
 
 CI runs the same checks. A hook formats and lints each file after an AI edit.
 Which to run when: `docs/workflow.md`.

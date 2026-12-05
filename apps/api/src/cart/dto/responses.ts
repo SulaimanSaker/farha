@@ -8,7 +8,8 @@ export interface CartLineResponse {
   slug: string;
   sku: string;
   name: string;
-  variantName: string;
+  /** Null when the gift comes in one variant only. */
+  variantName: string | null;
   image: ImageResponse | null;
   /** The price of one gift, without its wrap. */
   priceFils: number;

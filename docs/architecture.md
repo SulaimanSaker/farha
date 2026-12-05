@@ -2,7 +2,7 @@
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
-API (phase 3, step 3A), which no page uses yet.
+API and pages (phase 3, steps 3A and 3B).
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -61,6 +61,19 @@ Caddy
   `NOT_ENOUGH_STOCK`, `QUANTITY_LIMIT`, `CART_FULL`, `TOO_MANY_REQUESTS`.
 - Changes are limited to 60 a minute per visitor and route, counted in memory. The
   visitor's address is taken from `X-Forwarded-For` only from `TRUSTED_PROXIES`.
+
+## Gift box pages
+
+- The product page adds a variant with a wrap, a card message and a quantity.
+  `/[lang]/gift-box` changes quantities and removes lines. The header shows the count.
+- Forms are server actions: the browser posts to the web server, which calls the API
+  (ADR 0013). They work without JavaScript. Every field is treated as untrusted.
+- The box's token is in the `farha_box` cookie, which scripts cannot read.
+- A failed change says why next to the form and keeps what was typed. With the API down
+  the header shows no count.
+- Prices and totals shown are the API's. The page sends none.
+- Browser tests run on a database of their own, `<name>_e2e`, which
+  `apps/api/test/start-e2e-api.mjs` makes and seeds for each run.
 
 ## Home page
 

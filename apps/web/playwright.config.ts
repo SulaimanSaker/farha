@@ -1,5 +1,5 @@
-// Browser tests of the built web app and API together. Needs "pnpm build" and a seeded
-// database ("pnpm db:setup"). The tests only read.
+// Browser tests of the built web app and API together. Needs "pnpm build" and a running
+// database ("pnpm db:up"). The API gets a database of its own, seeded for each run.
 import { defineConfig, devices } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +35,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'node ../api/dist/main.js',
+      command: 'node ../api/test/start-e2e-api.mjs',
       url: `${API}/health`,
       env: { PORT: '3101', API_HOST: '127.0.0.1' },
     },

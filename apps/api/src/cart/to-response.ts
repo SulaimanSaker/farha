@@ -21,7 +21,8 @@ function toLine(item: CartItem, wanted: number, lang: Lang): CartLineResponse {
     slug: product.slug,
     sku: variant.sku,
     name: localName(lang, product),
-    variantName: localName(lang, variant),
+    // A single variant is no choice, so there is no name to say.
+    variantName: product.variants.length > 1 ? localName(lang, variant) : null,
     image: image ? toImage(image, lang) : null,
     priceFils: product.priceFils,
     wrap: wrap ? toGiftWrap(wrap, lang) : null,

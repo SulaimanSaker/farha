@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { type Locale, otherLocale } from '../i18n/config';
 import { getDictionary } from '../i18n/dictionaries';
+import { BoxLink } from './cart/box-link';
 import { LanguageSwitch } from './language-switch';
 import { LinkPending } from './link-pending';
 
@@ -15,7 +16,8 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         className="font-display flex min-h-11 items-center text-2xl font-extrabold sm:text-3xl"
       >
         {text.brand}
-        <span lang={other} className="text-grape ms-2">
+        {/* Left out only where the header would not fit. */}
+        <span lang={other} className="text-grape ms-2 max-[359px]:hidden">
           {text.brandInOtherScript}
         </span>
       </a>
@@ -26,6 +28,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         >
           <LinkPending>{text.navShop}</LinkPending>
         </Link>
+        <BoxLink locale={locale} />
         <LanguageSwitch target={other} label={text.languageSwitch} />
       </div>
     </header>

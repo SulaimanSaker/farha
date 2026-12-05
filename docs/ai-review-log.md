@@ -30,3 +30,6 @@ Add only things that happened.
 | 2026-12-05 | Adding a hidden product with a wrap that does not exist showed that the product existed | `code-reviewer` agent, then a failing test | The product is checked before the wrap; test added |
 | 2026-12-05 | A request body that was too large got an error with no code | `code-reviewer` agent, then a failing test | The error filter codes every framework error; test added |
 | 2026-12-05 | Gift box tests would have passed without the lock on changing a line, or without checking the wrap when raising it | `code-reviewer` agent | Tests added; checked that they fail without the code |
+| 2026-12-05 | "next dev" printed card messages to the terminal, through Next.js's logging of server action arguments | `code-reviewer` agent, then reproducing it | That logging is turned off. No automated check starts the development server |
+| 2026-12-05 | The test that nothing typed is logged would have passed with the message in the log | `code-reviewer` agent | The test reads the whole of each logged value and covers every failure |
+| 2026-12-05 | Two lines of one gift had the same button names, and a withdrawn wrap could be replaced by no wrap without a choice | `code-reviewer` agent, then failing tests | Names say what differs; a wrap choice is required |

@@ -18,7 +18,7 @@ function SwitchLink({ target, label, search }: Props & { search: string }) {
       href={`${localizedPath(pathname, target)}${search && `?${search}`}`}
       hrefLang={target}
       lang={target}
-      className="border-plum hover:bg-sunny inline-flex min-h-11 items-center rounded-full border-2 px-5 font-bold"
+      className="border-plum hover:bg-sunny inline-flex min-h-11 items-center rounded-full border-2 px-3 font-bold sm:px-5"
     >
       {label}
     </a>

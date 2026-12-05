@@ -63,11 +63,12 @@ Products and tags are linked many-to-many.
 
 | Question | Needed by |
 |---|---|
-| Can an unpaid order be moved to Packed? (Proposed: no) | Phase 4 |
-| What happens if a payment arrives after its stock hold expired? | Phase 4 |
 | AWS region | Phase 6 |
 | How long are database backups kept? | Phase 6 |
 
 Answered by the phase 3 plan: the stock hold lasts 35 minutes, and seeding leaves stock
 alone once there are orders. Names, emails, addresses and card messages of orders are
 erased after 30 days.
+
+Answered by the phase 4 plan: an unpaid order cannot be moved to Packed, and a payment
+that arrives for a cancelled order is refunded.

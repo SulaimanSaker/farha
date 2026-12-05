@@ -10,8 +10,8 @@ Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, sho
 product pages.
 Phase 3 is complete (`docs/plans/phase-3-cart-checkout.md`): gift box, guest checkout
 with a stock hold, and the order page. Orders cannot be paid yet.
-Next: phase 4, payment and order tracking (`docs/plans/phase-4-payment-tracking.md`),
-approved. Check its status before writing code.
+Phase 4, payment and order tracking (`docs/plans/phase-4-payment-tracking.md`), is in
+progress: step 4A, the payment API, is built. Check its status before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -34,7 +34,7 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm db:setup` | Start the database, migrate it and write the sample catalog |
 | `pnpm --filter @farha/api db:create-migration` | Create a migration after an entity change, then add it to `migrations/index.ts` |
 | `node scripts/make-product-illustrations.mjs` | Redraw the sample product images |
-| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`) |
+| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`, `/payments/webhook`) |
 | `pnpm dev:web` | Run the web app with reload, on port 3000 (catalog pages need `pnpm dev:api`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |

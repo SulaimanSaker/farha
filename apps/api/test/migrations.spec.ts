@@ -40,6 +40,7 @@ describe('migrations', () => {
       'gift_wrap',
       'order',
       'order_item',
+      'payment',
       'product',
       'product_image',
       'product_tags',

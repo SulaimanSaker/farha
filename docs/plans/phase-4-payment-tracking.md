@@ -1,6 +1,7 @@
 # Plan: Phase 4, payment and order tracking
 
-Status: Approved (2026-12-05); no step built yet
+Status: Approved (2026-12-05); step 4A built and checked with a real test payment
+(2026-12-05), awaiting merge.
 
 ## Goal
 
@@ -120,6 +121,9 @@ have no Arabic, while another
 [table of Stripe's](https://docs.stripe.com/js/appendix/supported_locales) marks it.
 Step 4A tries it with the test account, before the pages are built. If Arabic is not
 there, Stripe's page stays in English and the order page says so before leaving.
+
+Tried on 2026-12-05: Stripe accepts `ar` and shows the page in Arabic. The page now
+follows the shopper's language, so the order page needs no warning.
 
 ## Risks and security
 

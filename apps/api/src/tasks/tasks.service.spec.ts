@@ -7,7 +7,7 @@ import { TasksService } from './tasks.service.js';
 const fork = vi.fn(() => {
   throw new Error('sender@example.com');
 });
-const service = () => new TasksService({ em: { fork } } as unknown as MikroORM);
+const service = () => new TasksService({ em: { fork } } as unknown as MikroORM, null);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -29,14 +29,14 @@ describe('TasksService', () => {
     expect(fork).toHaveBeenCalledTimes(0);
 
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(fork).toHaveBeenCalledTimes(3);
+    expect(fork).toHaveBeenCalledTimes(4);
 
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(fork).toHaveBeenCalledTimes(6);
+    expect(fork).toHaveBeenCalledTimes(8);
 
     tasks.onModuleDestroy();
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(fork).toHaveBeenCalledTimes(6);
+    expect(fork).toHaveBeenCalledTimes(8);
   });
 
   it('logs a failure without its message', async () => {
@@ -44,6 +44,7 @@ describe('TasksService', () => {
 
     const logged = vi.mocked(Logger.prototype.error).mock.calls.join('\n');
     expect(logged).toContain('Could not release expired holds');
+    expect(logged).toContain('Could not send refunds that are due');
     expect(logged).toContain('Could not delete expired gift boxes');
     expect(logged).not.toContain('sender@example.com');
   });

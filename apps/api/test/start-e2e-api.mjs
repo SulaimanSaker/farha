@@ -29,4 +29,7 @@ await seedCatalog(orm.em.fork());
 await orm.close();
 
 process.env.DATABASE_URL = url.href;
+// The browser tests never call Stripe, whatever keys .env holds.
+delete process.env.STRIPE_SECRET_KEY;
+delete process.env.STRIPE_WEBHOOK_SECRET;
 await import('../dist/main.js');

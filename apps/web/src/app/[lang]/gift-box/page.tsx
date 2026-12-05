@@ -2,7 +2,7 @@
 // JavaScript.
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { loadBox } from '../../../cart/load';
+import { loadBox, loadLastOrder } from '../../../cart/load';
 import { toBoxView } from '../../../cart/view';
 import { GiftBox } from '../../../components/cart/gift-box';
 import { LoadError } from '../../../components/load-error';
@@ -28,5 +28,6 @@ export default async function GiftBoxPage({ params }: PageProps<'/[lang]/gift-bo
   if (!cart) {
     return <LoadError message={text.boxLoadError} retry={text.retry} href={`/${lang}/gift-box`} />;
   }
-  return <GiftBox locale={lang} box={toBoxView(cart, lang)} />;
+  const lastOrder = cart.items.length === 0 ? await loadLastOrder() : null;
+  return <GiftBox locale={lang} box={toBoxView(cart, lang)} lastOrder={lastOrder} />;
 }

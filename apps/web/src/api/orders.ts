@@ -72,3 +72,28 @@ export async function checkPayment(
   });
   return result.ok ? result.body : null;
 }
+
+// The API's answer to tracking (apps/api/src/orders/dto/responses.ts).
+export interface TrackedOrder {
+  number: string;
+  status: Order['status'];
+  payment: Order['paymentStatus'] | 'refunding' | 'review';
+  payable: boolean;
+  totalFils: number;
+  items: Pick<OrderLine, 'name' | 'variantName' | 'wrap' | 'quantity' | 'totalFils'>[];
+}
+
+/** The number of the order this box became, or null when it became none. */
+export async function getLatestOrderNumber(
+  token: string,
+  timeoutMs: number,
+): Promise<string | null> {
+  const response = await apiRequest('/orders/latest', {
+    headers: { [TOKEN_HEADER]: token },
+    timeoutMs,
+  });
+  if (response.status === 404) return null;
+  const { number } = await readJson<{ number: string }>(response);
+  // It becomes part of an address.
+  return isOrderNumber(number) ? number : null;
+}

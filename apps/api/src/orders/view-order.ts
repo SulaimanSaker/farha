@@ -21,7 +21,12 @@ export async function viewOrder(
   };
 }
 
-function paymentStep(order: Order, page: PaymentState | null, paymentsOn: boolean): PaymentStep {
+/** `ready` is what can be paid now. */
+export function paymentStep(
+  order: Order,
+  page: PaymentState | null,
+  paymentsOn: boolean,
+): PaymentStep {
   if (page === 'refund_due') return 'refunding';
   if (page === 'mismatch') return 'review';
   // The same orders that "pay" accepts: it gives the saved page only while it is open.

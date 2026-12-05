@@ -36,3 +36,20 @@ export type PaymentStep = 'ready' | 'unavailable' | 'refunding' | 'review' | 'no
 export interface OrderViewResponse extends OrderResponse {
   payment: PaymentStep;
 }
+
+/** What became of the money, as tracking shows it. */
+export type TrackedPayment = PaymentStatus | 'refunding' | 'review';
+
+/**
+ * What tracking by number and email sends: no names, address or card messages, as anyone
+ * who has both values sees it.
+ */
+export interface TrackedOrderResponse {
+  number: string;
+  status: OrderStatus;
+  payment: TrackedPayment;
+  /** Whether the browser that ordered can still pay. Tracking itself never can. */
+  payable: boolean;
+  totalFils: number;
+  items: Pick<OrderLineResponse, 'name' | 'variantName' | 'wrap' | 'quantity' | 'totalFils'>[];
+}

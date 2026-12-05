@@ -2,8 +2,9 @@ import Link from 'next/link';
 import type { OrderView } from '../../api/orders';
 import type { Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
-import { formatPrice, formatTime } from '../../i18n/format';
+import { formatNumber, formatPrice, formatTime } from '../../i18n/format';
 import { wrapText } from '../../cart/view';
+import { TRACKING_DAYS } from '../../tracking/state';
 import { MAIN_BUTTON } from '../cart/styles';
 import { LinkPending } from '../link-pending';
 import { OrderLine } from './order-line';
@@ -89,7 +90,7 @@ export function OrderDetails({
         </p>
       </section>
 
-      <p>{text.orderKeep}</p>
+      <p>{text.orderKeep.replace('{days}', formatNumber(TRACKING_DAYS, locale))}</p>
       <p>
         <Link href={`/${locale}/shop`} className={MAIN_BUTTON}>
           <LinkPending>{text.browseGifts}</LinkPending>

@@ -1,8 +1,8 @@
 # Architecture
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
-data, the catalog API, and the home, shop and product pages (phase 2), the gift box API
-and pages, and the checkout API (phase 3, steps 3A to 3C).
+data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
+and guest checkout, API and pages (phase 3). Orders cannot be paid yet.
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -64,8 +64,6 @@ Caddy
 
 ## Checkout and orders API
 
-No page uses it yet.
-
 | Endpoint | Does |
 |---|---|
 | `POST /checkout` | Turns the box into an order and holds its stock |
@@ -79,8 +77,9 @@ No page uses it yet.
 - Refusals change nothing: `CART_EMPTY`, `CART_NOT_AVAILABLE` (with `lines`: id and
   problem), `TOTAL_CHANGED` (with the new `totalFils`), `VALIDATION_FAILED`.
 - At most 20 checkouts a minute per visitor.
-- An ordered box is closed and kept 30 days from the order. Order numbers are `FR-` and ten random characters. Answers
-  hold no names, emails or addresses. A wrong token or number is `ORDER_NOT_FOUND`.
+- An ordered box is closed and kept 30 days from the order. Order numbers are `FR-` and
+  ten random characters. Answers hold no names, emails or addresses. A wrong token or
+  number is `ORDER_NOT_FOUND`.
 
 ## Tasks
 
@@ -106,6 +105,15 @@ log failed statements or error details (`compose.yaml`).
 - Prices and totals shown are the API's. The page sends none.
 - Browser tests run on a database of their own, `<name>_e2e`, which
   `apps/api/test/start-e2e-api.mjs` makes and seeds for each run.
+
+## Checkout pages
+
+- `/[lang]/checkout` shows what is ordered and takes the sender's and recipient's
+  details. The web server checks nothing itself: the API refuses fields, and the page says
+  which, in its language. It says this is a demo and asks for no real details.
+- Success goes to `/[lang]/orders/[number]`. Only the browser holding the box can open
+  it, until a new gift starts another box. Anyone else gets the 404 page.
+- Both work without JavaScript. What is typed is never logged or put in an address.
 
 ## Home page
 

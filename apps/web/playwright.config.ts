@@ -42,7 +42,8 @@ export default defineConfig({
     {
       command: 'node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100',
       url: `${WEB}/en`,
-      env: { API_URL: API },
+      // As behind our proxy, so that a test can be a visitor of its own to the rate limits.
+      env: { API_URL: API, WEB_BEHIND_PROXY: 'true' },
     },
     { command: 'node e2e/broken-api.mjs 3103', url: BROKEN_API },
     {

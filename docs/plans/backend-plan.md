@@ -17,7 +17,7 @@ PostgreSQL.
 | `Tag` | Type (recipient, occasion, mood), bilingual name |
 | `GiftWrap` | Bilingual name, extra price in fils |
 | `Cart`, `CartItem` | Variant, quantity, wrap, card message |
-| `Order` | Order number, guest name, email, address, status, total, language |
+| `Order` | Order number, sender, recipient and address, status, payment status, total, language, stock hold |
 | `OrderItem` | Copy of the name and price at purchase time |
 | `Payment` | Status, provider reference |
 | `User` | Staff only, role `ADMIN` or `DEMO` |
@@ -30,7 +30,7 @@ Products and tags are linked many-to-many.
 |---|---|
 | Catalog | `GET /products` (search, recipient, occasion, mood, price), `GET /products/:slug`, `GET /tags` |
 | Cart | `GET /cart`, `POST /cart/items`, `PATCH` and `DELETE /cart/items/:id` |
-| Checkout | `POST /checkout`, `POST /payments/webhook` |
+| Checkout | `POST /checkout`, `GET /orders/:number`, `POST /payments/webhook` |
 | Order tracking | `POST /orders/track` (order number and email) |
 | Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | Admin | `/admin/stats`, `/admin/products`, `/admin/orders` |
@@ -53,7 +53,7 @@ Products and tags are linked many-to-many.
 
 1. Setup, Docker, database, migrations, about 30 sample products, hooks and CI
 2. Catalog API and shop pages in both languages
-3. Cart and guest checkout
+3. Cart and guest checkout (built)
 4. Payment (Stripe test mode) and order tracking
 5. Login and admin dashboard
 6. Tests, polish and deployment
@@ -69,4 +69,5 @@ Products and tags are linked many-to-many.
 | How long are database backups kept? | Phase 6 |
 
 Answered by the phase 3 plan: the stock hold lasts 35 minutes, and seeding leaves stock
-alone once there are orders.
+alone once there are orders. Names, emails, addresses and card messages of orders are
+erased after 30 days.

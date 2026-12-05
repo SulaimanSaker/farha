@@ -31,6 +31,35 @@ const boxErrors = {
   UNAVAILABLE: 'We could not confirm that. Please check your gift box before trying again.',
 };
 
+const emirates = {
+  'abu-dhabi': 'Abu Dhabi',
+  dubai: 'Dubai',
+  sharjah: 'Sharjah',
+  ajman: 'Ajman',
+  'umm-al-quwain': 'Umm Al Quwain',
+  'ras-al-khaimah': 'Ras Al Khaimah',
+  fujairah: 'Fujairah',
+};
+
+// Shown next to a field of the checkout form that was refused.
+const fieldErrors = {
+  senderName: 'Enter your name.',
+  senderEmail: 'Enter a valid email address.',
+  recipientName: "Enter the recipient's name.",
+  emirate: 'Choose an emirate.',
+  address: 'Enter the delivery address.',
+};
+
+// Why an order was not placed, by the API's error codes.
+const checkoutErrors = {
+  CART_EMPTY: 'Your gift box is empty.',
+  CART_NOT_AVAILABLE: 'Some gifts can no longer be ordered as they are.',
+  TOTAL_CHANGED: 'The total has changed. Please check it and place the order again.',
+  TOO_MANY_REQUESTS: 'Too many tries. Please wait a minute and try again.',
+  UNAVAILABLE:
+    'We could not confirm your order. Sending the form again will not make a second one, or change the first.',
+};
+
 /** English text. It defines which entries every other language must provide. */
 export const en = {
   siteTitle: 'Farha: gifts that bring joy',
@@ -118,9 +147,39 @@ export const en = {
   working: 'Saving…',
   lineTotalLabel: 'Line total',
   boxTotalLabel: 'Total',
-  checkoutSoon: 'Checkout is not available yet.',
+  goToCheckout: 'Go to checkout',
+  fixBeforeCheckout: 'Please change the marked gifts before checkout.',
   lineProblems,
   boxErrors,
+
+  checkoutTitle: 'Checkout',
+  demoNotice: 'This is a demo store. Please do not enter real names, emails or addresses.',
+  summaryTitle: 'Your order',
+  quantityShown: 'Quantity: {count}',
+  senderLegend: 'From you',
+  recipientLegend: 'For',
+  senderNameLabel: 'Your name',
+  senderEmailLabel: 'Your email',
+  recipientNameLabel: "Recipient's name",
+  emirateLabel: 'Emirate',
+  emirateChoose: 'Choose an emirate',
+  addressLabel: 'Delivery address',
+  emirates,
+  fieldErrors,
+  checkFields: 'Please check the marked fields.',
+  checkoutErrors,
+  holdNote:
+    'Your gifts are held for {minutes} minutes after you place the order. Payment is not available yet.',
+  placeOrder: 'Place order',
+  placingOrder: 'Placing your order…',
+  orderTitle: 'Thank you for your order',
+  orderNumberLabel: 'Order number',
+  heldUntil: 'Your gifts are held until {time}, UAE time.',
+  holdEnded: 'The hold on these gifts has ended.',
+  orderCancelled: 'This order was cancelled.',
+  paymentSoon: 'Payment is not available yet, so this order cannot be paid.',
+  orderKeep: 'You can see this order only in this browser, until you add a new gift.',
+  orderLoadError: "We couldn't load your order.",
 };
 
 export type Dictionary = typeof en;

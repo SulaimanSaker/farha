@@ -16,6 +16,15 @@ export function formatPrice(fils: number, locale: Locale): string {
   }).format(fils / 100);
 }
 
+/** The time of day in the UAE, where the shop is, whatever the visitor's clock says. */
+export function formatTime(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Dubai',
+  }).format(new Date(iso));
+}
+
 const LIST_SEPARATOR: Record<Locale, string> = { en: ', ', ar: '، ' };
 
 /** Several short things in one line, with the language's comma. */

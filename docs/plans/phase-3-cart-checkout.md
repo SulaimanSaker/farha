@@ -1,6 +1,6 @@
 # Plan: Phase 3, gift box and guest checkout
 
-Status: Approved (2026-12-05); steps 3A to 3C built
+Status: Complete (2026-12-05): steps 3A to 3D built
 
 ## Goal
 
@@ -224,6 +224,26 @@ The `cart` table's link to its order is added by 3C's migration, since orders ar
 - For phase 6: production PostgreSQL needs the same logging settings as `compose.yaml`.
 - For phase 4: a payment must lock the order row before marking it paid, and the open
   question of a payment that arrives after the release still needs an answer.
+
+## Settled while building 3D
+
+- The browser's own form checks are off, so that every message is in the page's language
+  and next to its field. The API checks everything.
+- The checkout fields ask the browser not to fill them in, since a demo should hold no
+  real details.
+- The gift box offers checkout only when every line can be ordered.
+- The order page gives the end of the hold as a time of day, in UAE time.
+- It also says that the order can be seen only in this browser, until a new gift is added.
+- The browser tests run the web app as behind a proxy, so that each can be a visitor of
+  its own to the rate limits.
+- If a checkout gets no answer, sending the form again gives the order if it was made,
+  unchanged. A shopper who leaves the page instead cannot find that order, and its stock
+  stays held until the hold ends.
+- Checkout compares the total only. A box changed in another tab to something with the
+  same total is ordered as it now is.
+- For phase 4: order tracking should also cover a checkout that got no answer.
+- For phase 4: the order page is where paying starts. Order tracking by number and email
+  would give access back after a new box.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md`, the backend plan and this plan.
 

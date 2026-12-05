@@ -36,6 +36,32 @@ const boxErrors: Dictionary['boxErrors'] = {
   UNAVAILABLE: 'تعذّر التأكد من تنفيذ العملية. يرجى مراجعة صندوق هداياك قبل المحاولة مرة أخرى.',
 };
 
+const emirates: Dictionary['emirates'] = {
+  'abu-dhabi': 'أبوظبي',
+  dubai: 'دبي',
+  sharjah: 'الشارقة',
+  ajman: 'عجمان',
+  'umm-al-quwain': 'أم القيوين',
+  'ras-al-khaimah': 'رأس الخيمة',
+  fujairah: 'الفجيرة',
+};
+
+const fieldErrors: Dictionary['fieldErrors'] = {
+  senderName: 'أدخل اسمك.',
+  senderEmail: 'أدخل بريداً إلكترونياً صحيحاً.',
+  recipientName: 'أدخل اسم المُهدى إليه.',
+  emirate: 'اختر الإمارة.',
+  address: 'أدخل عنوان التوصيل.',
+};
+
+const checkoutErrors: Dictionary['checkoutErrors'] = {
+  CART_EMPTY: 'صندوق هداياك فارغ.',
+  CART_NOT_AVAILABLE: 'لم يعد بالإمكان طلب بعض الهدايا كما هي.',
+  TOTAL_CHANGED: 'تغيّر الإجمالي. يرجى التحقق منه ثم تأكيد الطلب من جديد.',
+  TOO_MANY_REQUESTS: 'محاولات كثيرة. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.',
+  UNAVAILABLE: 'تعذّر التأكد من تسجيل طلبك. إعادة إرسال النموذج لن تنشئ طلباً ثانياً ولن تغيّر الأول.',
+};
+
 export const ar: Dictionary = {
   siteTitle: 'فرحة: هدايا تصنع السعادة',
   siteDescription: 'متجر هدايا تجريبي بالعربية والإنجليزية.',
@@ -122,7 +148,36 @@ export const ar: Dictionary = {
   working: 'جارٍ الحفظ…',
   lineTotalLabel: 'مجموع الهدية',
   boxTotalLabel: 'الإجمالي',
-  checkoutSoon: 'إتمام الطلب غير متاح بعد.',
+  goToCheckout: 'متابعة لإتمام الطلب',
+  fixBeforeCheckout: 'يرجى تعديل الهدايا المشار إليها قبل إتمام الطلب.',
   lineProblems,
   boxErrors,
+
+  checkoutTitle: 'إتمام الطلب',
+  demoNotice: 'هذا متجر تجريبي. يرجى عدم إدخال أسماء أو عناوين أو بريد إلكتروني حقيقية.',
+  summaryTitle: 'طلبك',
+  quantityShown: 'الكمية: {count}',
+  senderLegend: 'بيانات المُرسِل',
+  recipientLegend: 'المُهدى إليه',
+  senderNameLabel: 'اسمك',
+  senderEmailLabel: 'بريدك الإلكتروني',
+  recipientNameLabel: 'اسم المُهدى إليه',
+  emirateLabel: 'الإمارة',
+  emirateChoose: 'اختر الإمارة',
+  addressLabel: 'عنوان التوصيل',
+  emirates,
+  fieldErrors,
+  checkFields: 'يرجى التحقق من الحقول المشار إليها.',
+  checkoutErrors,
+  holdNote: 'تُحجز هداياك لمدة {minutes} دقيقة بعد تأكيد الطلب. الدفع غير متاح بعد.',
+  placeOrder: 'تأكيد الطلب',
+  placingOrder: 'جارٍ تأكيد طلبك…',
+  orderTitle: 'شكراً لطلبك',
+  orderNumberLabel: 'رقم الطلب',
+  heldUntil: 'هداياك محجوزة حتى الساعة {time} بتوقيت الإمارات.',
+  holdEnded: 'انتهى حجز هذه الهدايا.',
+  orderCancelled: 'أُلغي هذا الطلب.',
+  paymentSoon: 'الدفع غير متاح بعد، لذلك لا يمكن دفع قيمة هذا الطلب.',
+  orderKeep: 'يمكنك رؤية هذا الطلب من هذا المتصفح فقط، إلى أن تضيف هدية جديدة.',
+  orderLoadError: 'تعذّر تحميل طلبك.',
 };

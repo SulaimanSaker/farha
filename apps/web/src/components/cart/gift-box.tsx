@@ -78,7 +78,15 @@ export function GiftBox({ locale, box }: { locale: Locale; box: BoxView }) {
           <p className="text-end text-3xl font-bold">
             {text.boxTotalLabel}: <bdi>{box.total}</bdi>
           </p>
-          <p className="text-end">{text.checkoutSoon}</p>
+          {box.lines.some((line) => line.problem) ? (
+            <p className="text-end">{text.fixBeforeCheckout}</p>
+          ) : (
+            <p className="text-end">
+              <Link href={`/${locale}/checkout`} className={MAIN_BUTTON}>
+                <LinkPending>{text.goToCheckout}</LinkPending>
+              </Link>
+            </p>
+          )}
         </>
       ) : (
         <div className="py-12 text-center">

@@ -182,6 +182,30 @@ describe('built web app', () => {
     expect(boxLinkText(html, lang)).toBe(lang === 'en' ? 'Gift box' : 'صندوق الهدايا');
   });
 
+  it.each([
+    ['en', 'checkout', 'We couldn&#x27;t load your gift box.'],
+    ['ar', 'checkout', 'تعذّر تحميل صندوق هداياك.'],
+    ['en', 'orders/FR-0123456789', 'We couldn&#x27;t load your order.'],
+    ['ar', 'orders/FR-0123456789', 'تعذّر تحميل طلبك.'],
+  ])('says in /%s/%s what could not load, with a retry', async (lang, path, error) => {
+    const response = await get(`/${lang}/${path}`, withBox);
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    const alert = /<div role="alert"[^>]*>(?:(?!<\/div>).)*<\/div>/s.exec(html)?.[0];
+    expect(alert).toContain(error);
+    expect(alert).toContain(`href="/${lang}/${path}"`);
+  });
+
+  it('answers 404 for an order to a visitor with no box, without asking the API', async () => {
+    asked.length = 0;
+
+    const response = await get('/en/orders/FR-0123456789');
+
+    expect(response.status).toBe(404);
+    expect(asked.filter((path) => path.startsWith('/orders'))).toEqual([]);
+  });
+
   it('counts the gifts in the header when the box can be loaded', async () => {
     apiState = 'box';
     try {

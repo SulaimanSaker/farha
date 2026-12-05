@@ -25,6 +25,15 @@ export interface LineView {
 export interface BoxView {
   lines: LineView[];
   total: string;
+  /** Sent back at checkout as the total that was shown. */
+  totalFils: number;
+}
+
+/** A wrap and what it costs for each gift. */
+export function wrapText(wrap: { name: string; priceFils: number }, locale: Locale): string {
+  const text = getDictionary(locale);
+  const each = text.eachPrice.replace('{price}', formatPrice(wrap.priceFils, locale));
+  return text.wrapLine.replace('{wrap}', `${wrap.name} (${each})`);
 }
 
 export function toBoxView(cart: Cart, locale: Locale): BoxView {
@@ -33,6 +42,7 @@ export function toBoxView(cart: Cart, locale: Locale): BoxView {
 
   return {
     total: price(cart.totalFils),
+    totalFils: cart.totalFils,
     lines: cart.items.map((line) => ({
       id: line.id,
       name: line.name,
@@ -46,12 +56,7 @@ export function toBoxView(cart: Cart, locale: Locale): BoxView {
       variantName: line.variantName,
       image: line.image,
       price: text.eachPrice.replace('{price}', price(line.priceFils)),
-      wrap:
-        line.wrap &&
-        text.wrapLine.replace(
-          '{wrap}',
-          `${line.wrap.name} (${text.eachPrice.replace('{price}', price(line.wrap.priceFils))})`,
-        ),
+      wrap: line.wrap && wrapText(line.wrap, locale),
       message: line.message,
       quantity: line.quantity,
       total: price(line.totalFils),

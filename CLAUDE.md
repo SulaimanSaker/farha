@@ -8,9 +8,10 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
 Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, shop and
 product pages.
-Phase 3 is in progress (`docs/plans/phase-3-cart-checkout.md`; check its status before
-writing code): steps 3A to 3C, the gift box API and pages and the checkout API, are
-built. No page places an order yet, and nothing can be paid for.
+Phase 3 is complete (`docs/plans/phase-3-cart-checkout.md`): gift box, guest checkout
+with a stock hold, and the order page. Orders cannot be paid yet.
+Next: phase 4, payment and order tracking. It has no plan yet: write one and wait for
+approval.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack

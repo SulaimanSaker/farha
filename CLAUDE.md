@@ -7,7 +7,8 @@ Arabic (right-to-left) and English. Playful Pop visual style.
 
 Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
 Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, shop and
-product pages. Next: plan phase 3 (cart and checkout). Nothing can be bought yet.
+product pages. Next: `docs/plans/phase-3-cart-checkout.md`. Check its status before writing code. Nothing
+can be bought yet.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack

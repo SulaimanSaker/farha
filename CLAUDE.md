@@ -10,9 +10,10 @@ Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, sho
 product pages.
 Phase 3 is complete (`docs/plans/phase-3-cart-checkout.md`): gift box, guest checkout
 with a stock hold, and the order page.
-Phase 4, payment and order tracking (`docs/plans/phase-4-payment-tracking.md`), is in
-progress: payment (steps 4A and 4B) is done, and step 4C, order tracking, is built. Check
-its status before writing code.
+Phase 4 is complete (`docs/plans/phase-4-payment-tracking.md`): payment with Stripe in
+test mode, and order tracking.
+Phase 5, login and the admin dashboard (`docs/plans/phase-5-admin.md`), has an approved
+plan. Check its status before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack

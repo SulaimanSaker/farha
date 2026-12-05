@@ -104,7 +104,7 @@ languages. Problems in the form are shown next to the field.
 
 - Collected: sender name and email, recipient name, emirate and address. No phone number.
 - The checkout page says this is a demo and asks not to enter real details.
-- Names, emails and addresses of orders older than 30 days are erased.
+- Names, emails, addresses and card messages of orders older than 30 days are erased (3C).
 - Personal data is never written to logs or put in an address.
 
 ### New dependency
@@ -141,7 +141,7 @@ address, and the API trusts it only from the web server.
 - Seeding with open orders leaves stock alone
 - Browser: add with wrap and message, change, remove, check out, in both languages, with
   keyboard and without JavaScript
-- Old personal data is erased; logs hold none
+- Old personal data, card messages included, is erased; logs hold none
 - Expired boxes are deleted with their lines; other boxes and every order stay
 
 ## Steps
@@ -196,3 +196,5 @@ At the end: update `CLAUDE.md`, `docs/architecture.md`, the backend plan and thi
   how long backups are kept, since they hold the same details.
 - `@nestjs/throttler` may be added.
 - Expired gift boxes are deleted in 3C (decided 2026-12-05, after 3A's review).
+- Card messages copied to orders are erased with the names, emails and addresses, 30 days
+  after the order (decided 2026-12-05). The rest of the order is kept.

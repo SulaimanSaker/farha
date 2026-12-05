@@ -1,69 +1,25 @@
 // Checking out takes stock, so these order gifts that no other test counts on.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
-
-/** An address of its own, so that tests do not share the checkout limit. */
-const asNewVisitor = (context: BrowserContext) => {
-  const part = () => 1 + Math.floor(Math.random() * 250);
-  return context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.${part()}.${part()}.${part()}` });
-};
+import { expect, test } from '@playwright/test';
+import {
+  asNewVisitor,
+  main,
+  heading,
+  field,
+  fieldError,
+  placeButton,
+  said,
+  boxLink,
+  typed,
+  ready,
+  addGift,
+  openCheckout,
+  fill,
+  ORDER_URL,
+  placeOrder,
+  overflow,
+} from './ordering';
 
 test.beforeEach(async ({ context }) => asNewVisitor(context));
-
-const main = (page: Page) => page.getByRole('main');
-const heading = (page: Page) => page.getByRole('heading', { level: 1 });
-const field = (page: Page, id: string) => page.locator(`#${id}`);
-const fieldError = (page: Page, id: string) => page.locator(`#${id}-error`);
-const placeButton = (page: Page) => main(page).locator('form button[type=submit]');
-const said = (page: Page) => main(page).getByRole('alert').filter({ hasText: /./ });
-const boxLink = (page: Page) =>
-  page.getByRole('banner').getByRole('link', { name: /Gift box|صندوق الهدايا/ });
-
-const typed = {
-  senderName: 'Test Sender',
-  senderEmail: 'sender@example.com',
-  recipientName: 'Test Recipient',
-  address: 'Building 1, Test Street',
-};
-
-/** Waits until React has taken over the form, so that it is not sent the plain way. */
-async function ready(page: Page) {
-  await page.waitForFunction(() =>
-    Object.keys(document.querySelector('main form button') ?? {}).some((key) =>
-      key.startsWith('__reactProps'),
-    ),
-  );
-}
-
-/** Adds the product page's gift as it is first shown, with a quantity if given. */
-async function addGift(page: Page, slug: string, lang = 'en', quantity?: string) {
-  await page.goto(`/${lang}/products/${slug}`);
-  if (quantity) await main(page).locator('select[name=quantity]').selectOption(quantity);
-  await main(page).locator('form button').click();
-  await expect(main(page).locator('form [role=status]')).toContainText(/Added|أُضيفت/);
-}
-
-async function openCheckout(page: Page, lang = 'en') {
-  await page.goto(`/${lang}/checkout`);
-  await ready(page);
-}
-
-async function fill(page: Page) {
-  for (const [id, value] of Object.entries(typed)) await field(page, id).fill(value);
-  await field(page, 'emirate').selectOption('dubai');
-}
-
-const ORDER_URL = /\/(en|ar)\/orders\/FR-[0-9A-Z]{10}$/;
-
-/** Fills and sends the form, and gives the number of the order. */
-async function placeOrder(page: Page) {
-  await fill(page);
-  await placeButton(page).click();
-  await expect(page).toHaveURL(ORDER_URL);
-  return page.url().split('/').at(-1) ?? '';
-}
-
-const overflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test('goes from the gift box to a placed order', { tag: '@phone' }, async ({ page }) => {
   await page.goto('/en/products/gratitude-journal');
@@ -90,7 +46,7 @@ test('goes from the gift box to a placed order', { tag: '@phone' }, async ({ pag
   await expect(heading(page)).toHaveText('Thank you for your order');
   await expect(main(page)).toContainText(`Order number: ${number}`);
   await expect(main(page)).toContainText(/held until \d{1,2}:\d{2}\s[AP]M, UAE time/);
-  await expect(main(page)).toContainText('Payment is not available yet');
+  await expect(main(page).getByRole('button', { name: 'Pay now' })).toBeVisible();
   await expect(main(page)).toContainText(/Total: AED\s160/);
   // Nothing typed is shown again.
   for (const value of Object.values(typed)) await expect(main(page)).not.toContainText(value);

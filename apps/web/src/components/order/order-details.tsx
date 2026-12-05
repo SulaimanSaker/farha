@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Order } from '../../api/orders';
+import type { OrderView } from '../../api/orders';
 import type { Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
 import { formatPrice, formatTime } from '../../i18n/format';
@@ -7,16 +7,21 @@ import { wrapText } from '../../cart/view';
 import { MAIN_BUTTON } from '../cart/styles';
 import { LinkPending } from '../link-pending';
 import { OrderLine } from './order-line';
+import { Payment, type Returned } from './payment';
 
 /** What the shopper sees after ordering, and later while the browser keeps the box. */
 export function OrderDetails({
   locale,
   order,
   now,
+  returned,
+  unchecked,
 }: {
   locale: Locale;
-  order: Order;
+  order: OrderView;
   now: number;
+  returned?: Returned;
+  unchecked?: boolean;
 }) {
   const text = getDictionary(locale);
   const price = (fils: number) => formatPrice(fils, locale);
@@ -25,12 +30,19 @@ export function OrderDetails({
 
   const cancelled = order.status === 'cancelled';
   const ranOut = order.paymentStatus === 'unpaid' && Date.parse(order.holdExpiresAt) <= now;
+  // What happened to the money, when something did.
+  const money =
+    (order.paymentStatus === 'paid' && text.paid) ||
+    (order.paymentStatus === 'refunded' && text.refunded) ||
+    (order.payment === 'refunding' && text.refunding) ||
+    (order.payment === 'review' && text.paymentReview);
   // A cancelled order says why, when the reason was its hold running out.
-  const state = held
+  const waiting = held
     ? text.heldUntil.replace('{time}', formatTime(order.holdExpiresAt, locale))
     : [(unpaid || cancelled) && ranOut && text.holdEnded, cancelled && text.orderCancelled]
         .filter(Boolean)
         .join(' ');
+  const state = money || waiting;
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
@@ -41,8 +53,15 @@ export function OrderDetails({
           {order.number}
         </bdi>
       </p>
-      {state && <p className="bg-sunny rounded-2xl px-4 py-3 font-medium">{state}</p>}
-      {held && <p>{text.paymentSoon}</p>}
+      {state && (
+        <p
+          role="status"
+          className={`${order.paymentStatus === 'paid' ? 'bg-mint' : 'bg-sunny'} rounded-2xl px-4 py-3 font-medium`}
+        >
+          {state}
+        </p>
+      )}
+      <Payment locale={locale} order={order} returned={returned} unchecked={unchecked} />
 
       <section aria-labelledby="summary" className="rounded-[2rem] bg-white p-5">
         <h2 id="summary" className="font-display text-2xl font-extrabold">

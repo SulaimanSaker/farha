@@ -1,7 +1,7 @@
 # Plan: Phase 4, payment and order tracking
 
-Status: Approved (2026-12-05); step 4A built and checked with a real test payment
-(2026-12-05), awaiting merge.
+Status: Approved (2026-12-05). Step 4A is done and merged. Step 4B is built and checked
+with a real test payment (2026-12-05), awaiting review.
 
 ## Goal
 

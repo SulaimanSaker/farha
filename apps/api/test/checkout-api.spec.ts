@@ -436,7 +436,8 @@ describe('reading an order', () => {
     const english = await readOrder(body.number, token);
     const arabic = await readOrder(body.number, token, 'ar');
 
-    expect(english.body).toEqual(body);
+    // Reading it also says what can be done about paying: here there are no Stripe keys.
+    expect(english.body).toEqual({ ...body, payment: 'unavailable' });
     expect(arabic.body.items[0]).toMatchObject({
       name: 'طقم شموع دافئ',
       variantName: 'توتي',

@@ -50,6 +50,14 @@ const fieldErrors = {
   address: 'Enter the delivery address.',
 };
 
+// Why the payment page could not be opened, by the API's error codes.
+const payErrors = {
+  ORDER_NOT_PAYABLE: 'This order can no longer be paid.',
+  TOO_MANY_REQUESTS: 'Too many tries. Please wait a minute and try again.',
+  UNAVAILABLE: 'The payment page could not be opened. Please try again in a minute.',
+  ORDER_NOT_FOUND: 'This order can no longer be paid from this browser.',
+};
+
 // Why an order was not placed, by the API's error codes.
 const checkoutErrors = {
   CART_EMPTY: 'Your gift box is empty.',
@@ -168,8 +176,7 @@ export const en = {
   fieldErrors,
   checkFields: 'Please check the marked fields.',
   checkoutErrors,
-  holdNote:
-    'Your gifts are held for {minutes} minutes after you place the order. Payment is not available yet.',
+  holdNote: 'Your gifts are held for {minutes} minutes after you place the order.',
   placeOrder: 'Place order',
   placingOrder: 'Placing your order…',
   orderTitle: 'Thank you for your order',
@@ -177,7 +184,21 @@ export const en = {
   heldUntil: 'Your gifts are held until {time}, UAE time.',
   holdEnded: 'The hold on these gifts has ended.',
   orderCancelled: 'This order was cancelled.',
-  paymentSoon: 'Payment is not available yet, so this order cannot be paid.',
+  testCard:
+    'This is a demo: no real money moves. Pay with the test card {card}, any future date and any 3 digits.',
+  payNow: 'Pay now',
+  openingPayment: 'Opening the payment page…',
+  payErrors,
+  paid: 'We received your payment.',
+  notPaidYet: 'You have not paid yet.',
+  paymentNotSeen:
+    'We have not received your payment yet. If you did pay, reload this page in a minute.',
+  paymentUnchecked: 'We could not check your payment just now. Reload this page in a minute.',
+  paymentOff: 'Payment is not available just now, so this order cannot be paid.',
+  paymentReview: 'We received a payment that does not match this order. Please do not pay again.',
+  refunding: 'Your payment arrived after this order was cancelled. It will be refunded in full.',
+  refunded:
+    'Your payment arrived after this order was cancelled. It has been refunded in full, which can take a few days to show.',
   orderKeep: 'You can see this order only in this browser, until you add a new gift.',
   orderLoadError: "We couldn't load your order.",
 };

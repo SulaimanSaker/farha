@@ -2,9 +2,9 @@
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
-and guest checkout, API and pages (phase 3), and the payment API (phase 4, step 4A).
-No page offers payment yet. Order tracking, the admin dashboard, Farfoor and production
-are planned, not built.
+and guest checkout, API and pages (phase 3), and payment, API and pages (phase 4, steps
+4A and 4B). Order tracking, the admin dashboard, Farfoor and production are planned, not
+built.
 
 ## Overview
 
@@ -68,7 +68,7 @@ Caddy
 | Endpoint | Does |
 |---|---|
 | `POST /checkout` | Turns the box into an order and holds its stock |
-| `GET /orders/:number` | The order, only for the box that made it |
+| `GET /orders/:number` | The order and its `payment` step, only for the box that made it |
 
 - `POST /checkout` takes `senderName`, `senderEmail`, `recipientName`, `emirate`,
   `address` and `expectedTotalFils`, the total the shopper saw. It is only compared.
@@ -87,7 +87,7 @@ Caddy
 | Endpoint | Does |
 |---|---|
 | `POST /orders/:number/pay` | The Stripe page to go to, as `url`; only for the box that ordered |
-| `POST /orders/:number/payment-check` | Asks Stripe, records the answer, returns the order |
+| `POST /orders/:number/payment-check` | Asks Stripe, records the answer, returns the order as above |
 | `POST /payments/webhook` | Stripe's messages; the signature is checked on the raw body |
 
 - ADR 0014 holds the design. Neither order endpoint takes a body; both take `lang` and
@@ -97,6 +97,9 @@ Caddy
 - Error codes: `ORDER_NOT_FOUND`, `ORDER_NOT_PAYABLE`, `PAYMENT_UNAVAILABLE`,
   `INVALID_SIGNATURE`, `VALIDATION_FAILED`, `TOO_MANY_REQUESTS`.
 - The webhook acts on `checkout.session.completed` and `checkout.session.expired`.
+- Reading an order says what can be done about paying, as `payment`: `ready`,
+  `unavailable` (no Stripe keys), `refunding` (a late payment not yet sent back),
+  `review` (a payment that did not match) or `none`.
 - The `payment` table holds one row an order: Stripe's ids, the amount in fils and a
   state: `open`, `paid`, `closed`, `mismatch`, `refund_due` or `refunded`. No card
   details. `order.payment_status` is `unpaid`, `paid` or `refunded`.
@@ -142,6 +145,18 @@ log failed statements or error details (`compose.yaml`).
 - Success goes to `/[lang]/orders/[number]`. Only the browser holding the box can open
   it, until a new gift starts another box. Anyone else gets the 404 page.
 - Both work without JavaScript. What is typed is never logged or put in an address.
+
+## Paying pages
+
+- The order page shows "Pay now" only while the API says `ready`, with the test card to
+  use. The press is a server action that asks the API for the page and redirects to it.
+  No amount is sent, and only an `http` or `https` address is followed.
+- Stripe sends the shopper back to the order page with `?payment=return` or
+  `?payment=cancelled`. The page then has the API ask Stripe before showing the order,
+  in case the webhook is late. If it cannot, the page shows the order and says so.
+- These two requests wait up to 20 seconds for the API, others 5.
+- Browser tests use a stand-in for Stripe with a payment page of its own
+  (`apps/api/test/e2e-stripe.mjs`, port 3104). It exists only in test code.
 
 ## Home page
 

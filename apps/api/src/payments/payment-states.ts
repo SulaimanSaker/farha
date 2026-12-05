@@ -11,3 +11,4 @@ export const PAYMENT_STATES = [
   'refund_due',
   'refunded',
 ] as const;
+export type PaymentState = (typeof PAYMENT_STATES)[number];

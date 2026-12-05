@@ -9,9 +9,10 @@ Phase 1 is complete (`docs/plans/phase-1-foundation.md`).
 Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, shop and
 product pages.
 Phase 3 is complete (`docs/plans/phase-3-cart-checkout.md`): gift box, guest checkout
-with a stock hold, and the order page. Orders cannot be paid yet.
+with a stock hold, and the order page.
 Phase 4, payment and order tracking (`docs/plans/phase-4-payment-tracking.md`), is in
-progress: step 4A, the payment API, is built. Check its status before writing code.
+progress: step 4A, the payment API, is done, and step 4B, paying from the order page, is
+built. Check its status before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack

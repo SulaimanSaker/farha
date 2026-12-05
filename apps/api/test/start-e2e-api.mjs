@@ -1,11 +1,15 @@
 // Starts the built API on a database of its own, made and seeded for each run of the
-// browser tests, so that they never change the development data. Needs "pnpm build".
+// browser tests, so that they never change the development data. Payments go to a
+// stand-in for Stripe. Needs "pnpm build".
 // Started by apps/web/playwright.config.ts.
 import { MikroORM } from '@mikro-orm/postgresql';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import { readEnv } from '../dist/config/env.js';
+import { createApp } from '../dist/create-app.js';
 import { ormOptions } from '../dist/database/orm-options.js';
 import { seedCatalog } from '../dist/database/seed/seed-catalog.js';
+import { startStripeStandIn } from './e2e-stripe.mjs';
 
 const url = new URL(process.env.DATABASE_URL ?? '');
 // Always a name of its own: this database is dropped, so it must not be another one.
@@ -29,7 +33,10 @@ await seedCatalog(orm.em.fork());
 await orm.close();
 
 process.env.DATABASE_URL = url.href;
-// The browser tests never call Stripe, whatever keys .env holds.
-delete process.env.STRIPE_SECRET_KEY;
-delete process.env.STRIPE_WEBHOOK_SECRET;
-await import('../dist/main.js');
+// The browser tests never call Stripe, whatever keys .env holds: these are made up, and
+// the stand-in takes the place of everything that would use them.
+process.env.STRIPE_SECRET_KEY = 'sk_test_standin';
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_browser_tests';
+const env = readEnv(process.env);
+const app = await createApp(env, {}, await startStripeStandIn(3104));
+await app.listen(env.port, env.host);

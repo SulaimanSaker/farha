@@ -13,7 +13,7 @@ afterAll(async () => {
   await database.drop();
 });
 
-async function catalogTables(): Promise<string[]> {
+async function tables(): Promise<string[]> {
   const rows = await database.orm.em.getConnection().execute<{ table_name: string }[]>(
     `select table_name from information_schema.tables
      where table_schema = 'public' and table_name <> 'mikro_orm_migrations'
@@ -34,7 +34,9 @@ describe('migrations', () => {
   it('apply to an empty database, match the entities, and can be reverted', async () => {
     await database.orm.migrator.up();
 
-    expect(await catalogTables()).toEqual([
+    expect(await tables()).toEqual([
+      'cart',
+      'cart_item',
       'gift_wrap',
       'product',
       'product_image',
@@ -46,6 +48,6 @@ describe('migrations', () => {
     expect(await database.orm.migrator.checkSchema()).toBe(false);
 
     await database.orm.migrator.down({ to: 0 });
-    expect(await catalogTables()).toEqual([]);
+    expect(await tables()).toEqual([]);
   });
 });

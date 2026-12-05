@@ -1,7 +1,8 @@
 # Architecture
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
-data, the catalog API, and the home, shop and product pages (phase 2).
+data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
+API (phase 3, step 3A), which no page uses yet.
 Stripe, the admin dashboard, Farfoor and production are planned, not built.
 
 ## Overview
@@ -36,6 +37,30 @@ Caddy
   descriptions in both languages. Creating or changing a product through the ORM
   updates it; bulk updates that skip the ORM's entities do not. Changing a name or
   description requires loading the whole product first, or the search text goes stale.
+
+## Gift box API
+
+| Endpoint | Does |
+|---|---|
+| `GET /gift-wraps` | The wraps that are sold, cheapest first |
+| `GET /cart` | The box with current prices, totals and a `problem` for each line |
+| `POST /cart/items` | `sku`, `quantity` (1), `wrap`, `message`; makes the box the first time |
+| `PATCH /cart/items/:id` | `quantity` |
+| `DELETE /cart/items/:id` | Removes a line |
+
+- The box is named by a random token in the `x-cart-token` header. The database keeps only
+  its SHA-256 hash. An unknown or expired token shows an empty box, and its lines answer
+  404. A box lasts 30 days.
+- No price is stored or accepted: totals are worked out from the database each time.
+  (gift + wrap) × quantity.
+- A line is one gift, wrap and card message. At most 10 of a line and 20 lines. A message
+  is one line of at most 120 characters, without control characters.
+- Changes lock the box, so simultaneous requests cannot pass a limit. They hold no stock.
+- A line's `problem` is `NOT_SOLD`, `WRAP_NOT_SOLD`, `SOLD_OUT` or `NOT_ENOUGH_STOCK`.
+- Error codes: `GIFT_NOT_FOUND`, `WRAP_NOT_FOUND`, `CART_ITEM_NOT_FOUND`, `SOLD_OUT`,
+  `NOT_ENOUGH_STOCK`, `QUANTITY_LIMIT`, `CART_FULL`, `TOO_MANY_REQUESTS`.
+- Changes are limited to 60 a minute per visitor and route, counted in memory. The
+  visitor's address is taken from `X-Forwarded-For` only from `TRUSTED_PROXIES`.
 
 ## Home page
 

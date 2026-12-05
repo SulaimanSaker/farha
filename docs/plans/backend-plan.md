@@ -63,8 +63,10 @@ Products and tags are linked many-to-many.
 
 | Question | Needed by |
 |---|---|
-| How long is the stock hold? | Phase 3 |
 | Can an unpaid order be moved to Packed? (Proposed: no) | Phase 4 |
 | What happens if a payment arrives after its stock hold expired? | Phase 4 |
-| Seeding resets stock, which would break open stock holds. How is it blocked on a live shop? | Phase 3 |
 | AWS region | Phase 6 |
+| How long are database backups kept? | Phase 6 |
+
+Answered by the phase 3 plan: the stock hold lasts 35 minutes, and seeding leaves stock
+alone once there are orders.

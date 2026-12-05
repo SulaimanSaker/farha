@@ -1,5 +1,10 @@
 import { Migration20261204170247 } from './Migration20261204170247.js';
 import { Migration20261204184716 } from './Migration20261204184716.js';
+import { Migration20261205093148 } from './Migration20261205093148.js';
 
 // Add each new migration here, oldest first. A test fails if one is missing.
-export const migrationsList = [Migration20261204170247, Migration20261204184716];
+export const migrationsList = [
+  Migration20261204170247,
+  Migration20261204184716,
+  Migration20261205093148,
+];

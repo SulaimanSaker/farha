@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import type { INestApplication, NestApplicationOptions } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import type { Env } from './config/env.js';
 
@@ -9,7 +10,9 @@ export async function createApp(
   env: Env,
   options: NestApplicationOptions = {},
 ): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule.register(env), options);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(env), options);
+  // Only these may say which visitor a request is from, in X-Forwarded-For.
+  app.set('trust proxy', env.trustedProxies);
   app.enableShutdownHooks();
   return app;
 }

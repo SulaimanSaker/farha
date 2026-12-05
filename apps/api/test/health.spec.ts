@@ -16,7 +16,10 @@ afterEach(async () => {
 });
 
 async function getHealth(databaseUrl: string) {
-  app = await createApp({ databaseUrl, host: '127.0.0.1', port: 0 }, { logger: false });
+  app = await createApp(
+    { databaseUrl, host: '127.0.0.1', port: 0, trustedProxies: [] },
+    { logger: false },
+  );
   await app.listen(0, '127.0.0.1');
   const { port } = app.getHttpServer().address() as AddressInfo;
   const url = `http://127.0.0.1:${port}`;

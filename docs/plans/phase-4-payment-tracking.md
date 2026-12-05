@@ -1,7 +1,7 @@
 # Plan: Phase 4, payment and order tracking
 
-Status: Approved (2026-12-05); step 4A built. Checked against Stripe: making a page,
-Arabic and the message for a closed page. A successful test payment is still to do.
+Status: Approved (2026-12-05); step 4A built and checked with a real test payment
+(2026-12-05), awaiting merge.
 
 ## Goal
 

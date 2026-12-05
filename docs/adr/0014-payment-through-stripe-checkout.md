@@ -1,6 +1,6 @@
 # 0014. Payment through one Stripe page per order, closed before stock is released
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-05
 
 ## Context

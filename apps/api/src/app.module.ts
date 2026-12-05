@@ -1,5 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { CartModule } from './cart/cart.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
 import { validationPipe } from './common/validation.pipe.js';
@@ -8,12 +10,20 @@ import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';
 
+// Applies only to routes guarded by RateLimitGuard: per visitor and per route.
+const RATE_LIMIT = { ttl: 60_000, limit: 60 };
+
 @Module({})
 export class AppModule {
   static register(env: Env): DynamicModule {
     return {
       module: AppModule,
-      imports: [DatabaseModule.register(env.databaseUrl), CatalogModule],
+      imports: [
+        DatabaseModule.register(env.databaseUrl),
+        ThrottlerModule.forRoot([RATE_LIMIT]),
+        CartModule,
+        CatalogModule,
+      ],
       controllers: [HealthController],
       providers: [
         HealthService,

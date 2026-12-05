@@ -2,10 +2,12 @@ import { type ArgumentsHost, Catch, HttpException, HttpStatus, Logger } from '@n
 import { BaseExceptionFilter } from '@nestjs/core';
 import { apiError } from './api-error.js';
 
-// The framework's own errors, such as an unknown address, have a status but no code.
+// The framework's own errors, such as an unknown address or a body that is too large,
+// have a status but no code. Bodies of our own, such as the health check's, have no
+// statusCode and are left alone.
 function withCode(exception: HttpException): HttpException {
   const body = exception.getResponse();
-  if (typeof body !== 'object' || !('statusCode' in body) || 'code' in body) return exception;
+  if (typeof body === 'object' && (!('statusCode' in body) || 'code' in body)) return exception;
   const status = exception.getStatus();
   return apiError(status, HttpStatus[status] ?? 'ERROR', exception.message);
 }

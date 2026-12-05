@@ -3,10 +3,15 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { apiError } from '../common/api-error.js';
 import type { Lang } from './dto/lang.query.js';
 import type { ListProductsQuery, Sort } from './dto/list-products.query.js';
-import type { ProductListResponse, ProductResponse, TagsResponse } from './dto/responses.js';
-import { Product, Tag } from './entities/index.js';
+import type {
+  GiftWrapResponse,
+  ProductListResponse,
+  ProductResponse,
+  TagsResponse,
+} from './dto/responses.js';
+import { GiftWrap, Product, Tag } from './entities/index.js';
 import { productFilter } from './product-filter.js';
-import { toProduct, toProductSummary, toTag } from './to-response.js';
+import { toGiftWrap, toProduct, toProductSummary, toTag } from './to-response.js';
 
 // The id settles ties, so that a product cannot appear on two pages or on none.
 const ORDER = {
@@ -52,6 +57,16 @@ export class CatalogService {
       throw apiError(HttpStatus.NOT_FOUND, 'PRODUCT_NOT_FOUND', 'Product not found');
     }
     return toProduct(product, lang);
+  }
+
+  /** Cheapest first. */
+  async listGiftWraps(lang: Lang): Promise<GiftWrapResponse[]> {
+    const wraps = await this.em.find(
+      GiftWrap,
+      { isActive: true },
+      { orderBy: { priceFils: 'asc', id: 'asc' } },
+    );
+    return wraps.map((wrap) => toGiftWrap(wrap, lang));
   }
 
   async listTags(lang: Lang): Promise<TagsResponse> {

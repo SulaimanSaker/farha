@@ -51,3 +51,9 @@ export interface ProductResponse {
 }
 
 export type TagsResponse = Record<TagType, TagResponse[]>;
+
+export interface GiftWrapResponse {
+  slug: string;
+  name: string;
+  priceFils: number;
+}

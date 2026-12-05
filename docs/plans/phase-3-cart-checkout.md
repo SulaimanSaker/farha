@@ -1,6 +1,6 @@
 # Plan: Phase 3, gift box and guest checkout
 
-Status: Approved (2026-12-05); no step built yet
+Status: Approved (2026-12-05); step 3A built
 
 ## Goal
 
@@ -38,6 +38,8 @@ site. Recorded as an ADR in step 3B.
   kept 30 days. The web server passes it to the API in a header, never in an address.
 - The database stores only a hash of the token.
 - A gift box and its order are visible only with that token.
+- A task in the API deletes expired boxes, with their lines and card messages (3C).
+  Deleting a box never deletes its order.
 
 ### Data
 
@@ -140,6 +142,7 @@ address, and the API trusts it only from the web server.
 - Browser: add with wrap and message, change, remove, check out, in both languages, with
   keyboard and without JavaScript
 - Old personal data is erased; logs hold none
+- Expired boxes are deleted with their lines; other boxes and every order stay
 
 ## Steps
 
@@ -149,8 +152,34 @@ One branch, AI review and human review per step. Nothing is committed before you
 |---|---|---|---|
 | 3A | `feat/cart-api` | Gift box tables, wraps and cart endpoints, rate limits | API tests pass |
 | 3B | `feat/gift-box` | Add from the product page, header count, gift box page, test database, ADR | You can fill a box in both languages |
-| 3C | `feat/checkout-api` | Orders, stock hold, release task, seed protection, erasure | Race and release tests pass |
+| 3C | `feat/checkout-api` | Orders, stock hold, release task, seed protection, erasure, expired box cleanup | Race, release and cleanup tests pass |
 | 3D | `feat/checkout-pages` | Checkout and confirmation pages | You can place an order in both languages |
+
+The `cart` table's link to its order is added by 3C's migration, since orders arrive then.
+
+## Settled while building 3A
+
+- Adding or raising a line is refused when the gift is no longer sold, is sold out, or
+  the box would ask for more of it than is in stock. Lowering is always allowed. Nothing
+  is held, so checkout still checks again. The same applies to a wrap no longer sold.
+- For 3B: `PATCH` can answer 404 `GIFT_NOT_FOUND` or `WRAP_NOT_FOUND` for a line that is
+  still there. Only `CART_ITEM_NOT_FOUND` means the line is gone. Show a card message in
+  its own `dir="auto"` element, since it may hold direction-changing characters.
+- `PATCH` changes the quantity only. To change a wrap or message, remove the line and add
+  it again.
+- The API makes the token and returns it in the `x-cart-token` header when it makes a box.
+  A token sent by a client is never adopted.
+- A box expires 30 days after it was made. Changing it does not extend that. Expired
+  boxes stay in the database until 3C's cleanup.
+- Cart changes are limited to 60 a minute per visitor and route. `TRUSTED_PROXIES` says
+  whose forwarded address is believed (default: this computer).
+- For 3B: the web server must pass on only the visitor address it can vouch for, not
+  whatever `X-Forwarded-For` a browser sent.
+- For 3C: database error messages include query values, so what the API logs must be
+  cleaned before orders hold personal details. Card messages are included.
+- For phase 5: deleting a variant removes it from gift boxes without telling the shopper.
+- For phase 6: in Docker the web server is not this computer. Without `TRUSTED_PROXIES`,
+  all visitors would share one limit.
 
 At the end: update `CLAUDE.md`, `docs/architecture.md`, the backend plan and this plan.
 
@@ -166,3 +195,4 @@ At the end: update `CLAUDE.md`, `docs/architecture.md`, the backend plan and thi
 - Names, emails and addresses are erased 30 days after the order. Phase 6 must also limit
   how long backups are kept, since they hold the same details.
 - `@nestjs/throttler` may be added.
+- Expired gift boxes are deleted in 3C (decided 2026-12-05, after 3A's review).

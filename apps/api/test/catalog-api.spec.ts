@@ -1,6 +1,5 @@
 import type { INestApplication } from '@nestjs/common';
 import { MikroORM } from '@mikro-orm/postgresql';
-import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type {
   ProductListResponse,
@@ -8,21 +7,14 @@ import type {
   TagsResponse,
 } from '../src/catalog/dto/responses.js';
 import { Product, ProductImage, ProductVariant } from '../src/catalog/entities/index.js';
-import { createApp } from '../src/create-app.js';
 import { type SampleProduct, sampleProducts } from '../src/database/seed/catalog-data.js';
 import { seedCatalog } from '../src/database/seed/seed-catalog.js';
+import { startApp } from './start-app.js';
 import { createTemporaryDatabase } from './temporary-database.js';
 
 let database: Awaited<ReturnType<typeof createTemporaryDatabase>>;
 let app: INestApplication;
 let origin: string;
-
-async function startApp(databaseUrl: string) {
-  const started = await createApp({ databaseUrl, host: '127.0.0.1', port: 0 }, { logger: false });
-  await started.listen(0, '127.0.0.1');
-  const { port } = started.getHttpServer().address() as AddressInfo;
-  return { app: started, origin: `http://127.0.0.1:${port}` };
-}
 
 beforeAll(async () => {
   database = await createTemporaryDatabase();

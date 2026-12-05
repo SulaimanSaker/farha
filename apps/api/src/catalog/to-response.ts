@@ -1,7 +1,12 @@
 // Turns database entities into API responses.
 import type { Lang } from './dto/lang.query.js';
-import type { ProductResponse, ProductSummaryResponse, TagResponse } from './dto/responses.js';
-import type { Product, ProductImage, ProductVariant, Tag } from './entities/index.js';
+import type {
+  GiftWrapResponse,
+  ProductResponse,
+  ProductSummaryResponse,
+  TagResponse,
+} from './dto/responses.js';
+import type { GiftWrap, Product, ProductImage, ProductVariant, Tag } from './entities/index.js';
 
 const LOW_STOCK_AT_MOST = 5;
 
@@ -9,15 +14,21 @@ const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;
 
 const pick = (lang: Lang, en: string, ar: string) => (lang === 'ar' ? ar : en);
 
-const localName = (lang: Lang, item: { nameEn: string; nameAr: string }) =>
+export const localName = (lang: Lang, item: { nameEn: string; nameAr: string }) =>
   pick(lang, item.nameEn, item.nameAr);
 
-const sortedImages = (product: Product): ProductImage[] =>
+export const sortedImages = (product: Product): ProductImage[] =>
   product.images.getItems().sort((a, b) => a.position - b.position);
 
-const toImage = (image: ProductImage, lang: Lang) => ({
+export const toImage = (image: ProductImage, lang: Lang) => ({
   path: image.path,
   alt: pick(lang, image.altEn, image.altAr),
+});
+
+export const toGiftWrap = (wrap: GiftWrap, lang: Lang): GiftWrapResponse => ({
+  slug: wrap.slug,
+  name: localName(lang, wrap),
+  priceFils: wrap.priceFils,
 });
 
 export const toTag = (tag: Tag, lang: Lang): TagResponse => ({

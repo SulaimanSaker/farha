@@ -9,6 +9,7 @@ describe('readEnv', () => {
       databaseUrl: DATABASE_URL,
       host: '127.0.0.1',
       port: 4000,
+      trustedProxies: ['loopback'],
     });
   });
 
@@ -18,6 +19,30 @@ describe('readEnv', () => {
 
   it('listens where API_HOST says', () => {
     expect(readEnv({ DATABASE_URL, API_HOST: '0.0.0.0' }).host).toBe('0.0.0.0');
+  });
+
+  it('reads which proxies to trust', () => {
+    const TRUSTED_PROXIES = 'uniquelocal, 10.0.0.7,172.18.0.0/16, fd00::/8';
+
+    expect(readEnv({ DATABASE_URL, TRUSTED_PROXIES }).trustedProxies).toEqual([
+      'uniquelocal',
+      '10.0.0.7',
+      '172.18.0.0/16',
+      'fd00::/8',
+    ]);
+  });
+
+  it.each([
+    'all',
+    'true',
+    '1',
+    '10.0.0.0/0',
+    '10.0.0.0/33',
+    '10.0.0.0/8/8',
+    '10.0.0.0/',
+    'loopback,',
+  ])('rejects trusting "%s"', (TRUSTED_PROXIES) => {
+    expect(() => readEnv({ DATABASE_URL, TRUSTED_PROXIES })).toThrow('TRUSTED_PROXIES must');
   });
 
   it('fails when DATABASE_URL is missing', () => {

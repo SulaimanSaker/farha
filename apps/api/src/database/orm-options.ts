@@ -1,6 +1,7 @@
 import { Migrator } from '@mikro-orm/migrations';
 import { defineConfig } from '@mikro-orm/postgresql';
 import { fileURLToPath } from 'node:url';
+import { Cart, CartItem } from '../cart/entities/index.js';
 import {
   GiftWrap,
   Product,
@@ -29,7 +30,7 @@ export function ormOptions(
 ) {
   return defineConfig({
     clientUrl: databaseUrl,
-    entities: [GiftWrap, Product, ProductImage, ProductTag, ProductVariant, Tag],
+    entities: [Cart, CartItem, GiftWrap, Product, ProductImage, ProductTag, ProductVariant, Tag],
     extensions: [Migrator],
     migrations: {
       // Listed explicitly, so compiled and test runs load exactly the same migrations.

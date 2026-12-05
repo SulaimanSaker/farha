@@ -76,5 +76,7 @@ reading a file, such as a script run from the shell. Type errors are caught by
 
 ## Review log
 
+Verify each review finding before fixing it.
+
 When review catches an AI mistake, add it to `ai-review-log.md`. If it can happen
 again, improve a rule, a test or a check, and link that change.

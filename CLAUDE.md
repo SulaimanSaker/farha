@@ -10,8 +10,8 @@ Phase 2 is complete (`docs/plans/phase-2-catalog.md`): catalog API and home, sho
 product pages.
 Phase 3 is complete (`docs/plans/phase-3-cart-checkout.md`): gift box, guest checkout
 with a stock hold, and the order page. Orders cannot be paid yet.
-Next: phase 4, payment and order tracking. It has no plan yet: write one and wait for
-approval.
+Next: phase 4, payment and order tracking (`docs/plans/phase-4-payment-tracking.md`),
+approved. Check its status before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack

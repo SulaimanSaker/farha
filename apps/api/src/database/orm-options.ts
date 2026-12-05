@@ -11,6 +11,7 @@ import {
   Tag,
 } from '../catalog/entities/index.js';
 import { Order, OrderItem } from '../orders/entities/index.js';
+import { Payment } from '../payments/entities/index.js';
 import { migrationsList } from './migrations/index.js';
 
 const CONNECTION_TIMEOUT_MS = 3000;
@@ -37,6 +38,7 @@ export function ormOptions(
       GiftWrap,
       Order,
       OrderItem,
+      Payment,
       Product,
       ProductImage,
       ProductTag,

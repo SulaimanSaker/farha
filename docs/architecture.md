@@ -2,8 +2,9 @@
 
 Built so far: the web app skeleton in both languages, the catalog tables with sample
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
-and guest checkout, API and pages (phase 3). Orders cannot be paid yet.
-Stripe, the admin dashboard, Farfoor and production are planned, not built.
+and guest checkout, API and pages (phase 3), and the payment API (phase 4, step 4A).
+No page offers payment yet. Order tracking, the admin dashboard, Farfoor and production
+are planned, not built.
 
 ## Overview
 
@@ -81,11 +82,38 @@ Caddy
   ten random characters. Answers hold no names, emails or addresses. A wrong token or
   number is `ORDER_NOT_FOUND`.
 
+## Payment API
+
+| Endpoint | Does |
+|---|---|
+| `POST /orders/:number/pay` | The Stripe page to go to, as `url`; only for the box that ordered |
+| `POST /orders/:number/payment-check` | Asks Stripe, records the answer, returns the order |
+| `POST /payments/webhook` | Stripe's messages; the signature is checked on the raw body |
+
+- ADR 0014 holds the design. Neither order endpoint takes a body; both take `lang` and
+  are limited to 20 a minute per visitor.
+- `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `WEB_URL`. Without
+  the keys the shop runs, and these answer `PAYMENT_UNAVAILABLE`.
+- Error codes: `ORDER_NOT_FOUND`, `ORDER_NOT_PAYABLE`, `PAYMENT_UNAVAILABLE`,
+  `INVALID_SIGNATURE`, `VALIDATION_FAILED`, `TOO_MANY_REQUESTS`.
+- The webhook acts on `checkout.session.completed` and `checkout.session.expired`.
+- The `payment` table holds one row an order: Stripe's ids, the amount in fils and a
+  state: `open`, `paid`, `closed`, `mismatch`, `refund_due` or `refunded`. No card
+  details. `order.payment_status` is `unpaid`, `paid` or `refunded`.
+- Everything asked of Stripe goes through one interface (`PaymentGateway`), so tests
+  use a stand-in. Stripe's error messages are dropped there and never logged.
+- To pass messages to a local API: `stripe listen --events
+  checkout.session.completed,checkout.session.expired --forward-to
+  localhost:3001/payments/webhook`.
+
 ## Tasks
 
-The API runs three tasks every minute, each safe to run twice at once:
+The API runs four tasks every minute, each safe to run twice at once:
 
-- Cancels placed, unpaid orders whose 35-minute hold ran out, and returns their stock
+- Cancels placed, unpaid orders whose hold ran out, and returns their stock. The hold is
+  35 minutes; with a payment page, until 5 minutes after the page closes, and Stripe is
+  asked to close it first
+- Sends refunds that are still due
 - Erases names, email, address and card messages from orders older than 30 days
 - Deletes expired gift boxes with their lines
 

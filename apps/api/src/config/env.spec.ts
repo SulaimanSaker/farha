@@ -13,6 +13,50 @@ describe('readEnv', () => {
     });
   });
 
+  const keys = { STRIPE_SECRET_KEY: 'sk_test_abc123', STRIPE_WEBHOOK_SECRET: 'whsec_abc123' };
+
+  it('reads the Stripe settings, and leaves payment off without keys', () => {
+    expect(readEnv({ DATABASE_URL }).stripe).toBeUndefined();
+    expect(readEnv({ DATABASE_URL, ...keys }).stripe).toEqual({
+      secretKey: 'sk_test_abc123',
+      webhookSecret: 'whsec_abc123',
+      webUrl: 'http://localhost:3000',
+    });
+    const WEB_URL = 'https://shop.example/';
+    expect(readEnv({ DATABASE_URL, ...keys, WEB_URL }).stripe?.webUrl).toBe('https://shop.example');
+  });
+
+  it('accepts a restricted test key', () => {
+    const STRIPE_SECRET_KEY = 'rk_test_abc123';
+    expect(readEnv({ DATABASE_URL, ...keys, STRIPE_SECRET_KEY }).stripe).toBeDefined();
+  });
+
+  it.each(['sk_live_abc123', 'rk_live_abc123', 'pk_test_abc123', 'abc123', 'sk_test_', ''])(
+    'refuses to start with the secret key "%s"',
+    (STRIPE_SECRET_KEY) => {
+      const read = () => readEnv({ DATABASE_URL, ...keys, STRIPE_SECRET_KEY });
+
+      expect(read).toThrow('STRIPE_SECRET_KEY must be a test key');
+      expect(read).not.toThrow('abc123');
+    },
+  );
+
+  it.each(['', 'abc123', 'sk_test_abc123'])(
+    'refuses a secret key with the signing secret "%s"',
+    (STRIPE_WEBHOOK_SECRET) => {
+      expect(() => readEnv({ DATABASE_URL, ...keys, STRIPE_WEBHOOK_SECRET })).toThrow(
+        'STRIPE_WEBHOOK_SECRET must be',
+      );
+    },
+  );
+
+  it.each(['shop.example', 'ftp://shop.example', 'http://shop.example/en', 'http://a:b@shop.test'])(
+    'refuses the web address "%s"',
+    (WEB_URL) => {
+      expect(() => readEnv({ DATABASE_URL, WEB_URL })).toThrow('WEB_URL must be');
+    },
+  );
+
   it('uses port 3001 when PORT is not set', () => {
     expect(readEnv({ DATABASE_URL }).port).toBe(3001);
   });

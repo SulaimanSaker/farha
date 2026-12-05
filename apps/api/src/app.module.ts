@@ -11,6 +11,9 @@ import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';
 import { OrdersModule } from './orders/orders.module.js';
+import type { PaymentGateway } from './payments/payment-gateway.js';
+import { PaymentsModule } from './payments/payments.module.js';
+import { StripeGateway } from './payments/stripe-gateway.js';
 import { TasksModule } from './tasks/tasks.module.js';
 
 // Applies only to routes guarded by RateLimitGuard: per visitor and per route.
@@ -18,12 +21,21 @@ const RATE_LIMIT = { ttl: 60_000, limit: 60 };
 
 @Module({})
 export class AppModule {
-  static register(env: Env): DynamicModule {
+  /** Tests pass `gateway` to stand in for Stripe. */
+  static register(env: Env, gateway?: PaymentGateway): DynamicModule {
+    const payments = env.stripe
+      ? {
+          gateway: gateway ?? new StripeGateway(env.stripe.secretKey),
+          webhookSecret: env.stripe.webhookSecret,
+          webUrl: env.stripe.webUrl,
+        }
+      : null;
     return {
       module: AppModule,
       imports: [
         DatabaseModule.register(env.databaseUrl),
         ThrottlerModule.forRoot([RATE_LIMIT]),
+        PaymentsModule.register(payments),
         CartModule,
         CatalogModule,
         CheckoutModule,

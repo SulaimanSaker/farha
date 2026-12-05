@@ -5,6 +5,15 @@ export interface Env {
   host: string;
   port: number;
   trustedProxies: string[];
+  /** Absent without Stripe keys: the shop runs, and orders cannot be paid. */
+  stripe?: StripeSettings;
+}
+
+export interface StripeSettings {
+  secretKey: string;
+  webhookSecret: string;
+  /** Where Stripe sends the shopper back: the web app's address, without a path. */
+  webUrl: string;
 }
 
 // Local only by default, so a development API is not offered to the whole network.
@@ -12,6 +21,11 @@ const DEFAULT_HOST = '127.0.0.1';
 const DEFAULT_PORT = 3001;
 // The web server on the same computer.
 const DEFAULT_TRUSTED_PROXIES = 'loopback';
+// Where "pnpm dev:web" is opened.
+const DEFAULT_WEB_URL = 'http://localhost:3000';
+// Only test keys, so that no real money can ever move.
+const TEST_SECRET_KEY = /^(sk|rk)_test_\w+$/;
+const WEBHOOK_SECRET = /^whsec_\S+$/;
 // Names Express understands for groups of private addresses.
 const ADDRESS_GROUPS = new Set(['loopback', 'linklocal', 'uniquelocal']);
 
@@ -45,10 +59,32 @@ export function readEnv(source: NodeJS.ProcessEnv): Env {
     );
   }
 
+  const stripe = readStripe(source, problems);
+
   if (problems.length > 0) {
     throw new Error(`Invalid configuration (see .env.example): ${problems.join('; ')}`);
   }
-  return { databaseUrl, host, port, trustedProxies };
+  return { databaseUrl, host, port, trustedProxies, ...(stripe && { stripe }) };
+}
+
+/** Both keys or neither. */
+function readStripe(source: NodeJS.ProcessEnv, problems: string[]): StripeSettings | undefined {
+  const secretKey = source['STRIPE_SECRET_KEY'] ?? '';
+  const webhookSecret = source['STRIPE_WEBHOOK_SECRET'] ?? '';
+  const web = URL.parse(source['WEB_URL'] || DEFAULT_WEB_URL);
+  const isWeb = web !== null && (web.protocol === 'http:' || web.protocol === 'https:');
+  if (!isWeb || web.href !== `${web.origin}/`) {
+    problems.push('WEB_URL must be an address such as https://shop.example, without a path');
+  }
+  if (!secretKey && !webhookSecret) return undefined;
+
+  if (!TEST_SECRET_KEY.test(secretKey)) {
+    problems.push('STRIPE_SECRET_KEY must be a test key, starting with sk_test_ or rk_test_');
+  }
+  if (!WEBHOOK_SECRET.test(webhookSecret)) {
+    problems.push('STRIPE_WEBHOOK_SECRET must be a signing secret, starting with whsec_');
+  }
+  return { secretKey, webhookSecret, webUrl: web?.origin ?? '' };
 }
 
 /** An address, a range such as 10.0.0.0/8, or one of the named groups. */

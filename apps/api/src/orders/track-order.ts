@@ -62,7 +62,8 @@ function toTracked(
   };
 }
 
-function moneyOf(order: Order, page: PaymentState | null): TrackedPayment {
+/** What became of the money, in words a shopper or a member of staff can be told. */
+export function moneyOf(order: Order, page: PaymentState | null): TrackedPayment {
   if (page === 'refund_due') return 'refunding';
   if (page === 'mismatch') return 'review';
   return order.paymentStatus;

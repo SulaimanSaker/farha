@@ -11,15 +11,26 @@ import { LogoutButton } from './logout-button';
 const SIDE_LINK =
   'flex min-h-12 items-center rounded-2xl px-4 font-medium focus-visible:outline-sunny';
 
+export type AdminPage = 'overview' | 'orders';
+
+// Orders and Products come with the steps that build them.
+const MENU = [
+  { page: 'overview', path: '', label: 'adminOverview' },
+  { page: 'orders', path: '/orders', label: 'adminOrders' },
+] as const;
+
 /** The dashboard's frame: its menu, the page's title, and who is logged in. */
 export function AdminShell({
   locale,
+  current,
   title,
   staff,
   children,
 }: {
   locale: Locale;
-  title: string;
+  /** Which page of the menu this is. */
+  current: AdminPage;
+  title: ReactNode;
   staff: Staff;
   children: ReactNode;
 }) {
@@ -38,15 +49,17 @@ export function AdminShell({
         </p>
         <nav aria-label={text.adminMenuLabel}>
           <ul>
-            <li>
-              <Link
-                href={`/${locale}/admin`}
-                aria-current="page"
-                className={`${SIDE_LINK} bg-sunny text-plum`}
-              >
-                <LinkPending>{text.adminOverview}</LinkPending>
-              </Link>
-            </li>
+            {MENU.map(({ page, path, label }) => (
+              <li key={page}>
+                <Link
+                  href={`/${locale}/admin${path}`}
+                  aria-current={page === current ? 'page' : undefined}
+                  className={`${SIDE_LINK} ${page === current ? 'bg-sunny text-plum' : ''}`}
+                >
+                  <LinkPending>{text[label]}</LinkPending>
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <a href={`/${locale}`} className={`${SIDE_LINK} underline`}>

@@ -62,7 +62,7 @@ const orderStatuses = {
 const paymentStates = {
   unpaid: 'Not paid',
   paid: 'Paid',
-  refunding: 'Paid too late. A refund is on its way.',
+  refunding: 'A refund is on its way.',
   refunded: 'Refunded',
   review: 'The payment does not match the order. Please do not pay again.',
 };
@@ -234,9 +234,9 @@ export const en = {
   paymentUnchecked: 'We could not check your payment just now. Reload this page in a minute.',
   paymentOff: 'Payment is not available just now, so this order cannot be paid.',
   paymentReview: 'We received a payment that does not match this order. Please do not pay again.',
-  refunding: 'Your payment arrived after this order was cancelled. It will be refunded in full.',
+  refunding: 'This order was cancelled. Your payment will be refunded in full.',
   refunded:
-    'Your payment arrived after this order was cancelled. It has been refunded in full, which can take a few days to show.',
+    'This order was cancelled. Your payment has been refunded in full, which can take a few days to show.',
   orderKeep:
     'This page opens only in this browser, until you add a new gift. Anyone with the order number and your email can see its status and gifts for {days} days on “Track your order”.',
   orderLoadError: "We couldn't load your order.",
@@ -278,6 +278,90 @@ export const en = {
   logOutFailed: 'We could not log you out. Please try again.',
   adminEmpty: 'There is nothing here yet.',
   adminLoadError: "We couldn't load the dashboard.",
+
+  orderProgress: {
+    packed: 'Your order has been packed.',
+    shipped: 'Your order has been shipped.',
+    delivered: 'Your order has been delivered.',
+  },
+  adminOrders: 'Orders',
+  ordersFilterLabel: 'Filter by status',
+  ordersFilterAll: 'All',
+  ordersFilterAttention: 'Needs a person',
+  ordersSearchLabel: 'Order number',
+  ordersSearchButton: 'Search',
+  ordersColumns: {
+    number: 'Order',
+    date: 'Placed',
+    customer: 'Customer',
+    total: 'Total',
+    status: 'Status',
+    payment: 'Payment',
+  },
+  ordersCount: { one: '{count} order', other: '{count} orders' } as PluralForms,
+  ordersEmpty: 'There are no orders yet.',
+  ordersNoMatch: 'No orders match.',
+  adminPaymentStates: {
+    unpaid: 'Not paid',
+    paid: 'Paid',
+    refunded: 'Refunded',
+    refunding: 'Refund due',
+    review: 'Does not match',
+  },
+  needsPersonMark: 'Needs a person',
+  attentionNotes: {
+    refunding: 'The refund has not been sent yet. It is tried again every minute.',
+    review:
+      'The payment does not match the order. Check it in Stripe, then cancel the order to refund it.',
+  },
+  erasedDetails: 'Details erased',
+  hiddenInDemo: 'Hidden in the demo',
+  demoMasking:
+    'In the demo, names and emails are cut short, and addresses and card messages are hidden.',
+  backToOrders: 'All orders',
+  orderNotFoundTitle: 'Order not found',
+  orderNotFoundText: 'There is no order with this number.',
+  customerTitle: 'Customer',
+  adminSender: 'Sender',
+  adminEmail: 'Email',
+  adminRecipient: 'Recipient',
+  adminEmirate: 'Emirate',
+  adminAddress: 'Address',
+  adminPlaced: 'Placed',
+  adminGifts: 'Gifts',
+  actionsTitle: 'Actions',
+  advanceButtons: {
+    packed: 'Mark as packed',
+    shipped: 'Mark as shipped',
+    delivered: 'Mark as delivered',
+  },
+  waitingForPayment: 'This order can be packed once it is paid.',
+  savingOrder: 'Saving…',
+  cancelOrderSummary: 'Cancel this order',
+  cancelWarningUnpaid: 'The gifts go back into stock. If a payment page is open, it is closed.',
+  cancelWarningPaid: 'The gifts go back into stock and the whole payment of {amount} is refunded.',
+  cancelWarningReview: 'The gifts go back into stock and the whole payment is refunded.',
+  cancelConfirm: 'Yes, cancel this order',
+  cancellingOrder: 'Cancelling…',
+  demoActionsNote: 'Changing orders is turned off in the demo.',
+  orderMoved: 'Status changed to {status}.',
+  orderCancelledResult: {
+    none: 'The order was cancelled and its gifts are back in stock.',
+    refunded:
+      'The order was cancelled and the payment was refunded. It can take a few days to show on the card.',
+    refunding:
+      'The order was cancelled, but the refund has not gone through yet. It is tried again every minute.',
+  },
+  adminOrderErrors: {
+    ORDER_CHANGED: 'This order changed in the meantime. Please look at it and try again.',
+    ORDER_NOT_PAID: 'An order that is not paid cannot be packed.',
+    ORDER_CANNOT_ADVANCE: 'This order has no next step.',
+    ORDER_CANNOT_CANCEL: 'A shipped or delivered order cannot be cancelled.',
+    ORDER_NOT_FOUND: 'This order does not exist.',
+    READ_ONLY: 'The demo cannot change anything.',
+    // Also what a refused connection to Stripe shows: the API's 503 reaches the page as this.
+    UNAVAILABLE: 'We could not finish that. Please look at the order and try again.',
+  },
 };
 
 export type Dictionary = typeof en;

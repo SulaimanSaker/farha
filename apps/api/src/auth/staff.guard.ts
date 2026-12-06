@@ -1,12 +1,13 @@
 import { type CanActivate, type ExecutionContext, HttpStatus, Injectable } from '@nestjs/common';
 import { apiError } from '../common/api-error.js';
 import { AuthService, notLoggedIn } from './auth.service.js';
+import type { StaffOnRequest } from './current-staff.js';
 import { STAFF_TOKEN_HEADER } from './session-token.js';
 
 const ADMIN_ROUTE = /^\/admin(\/|$)/i;
 const READING = new Set(['GET', 'HEAD']);
 
-interface StaffRequest {
+interface StaffRequest extends StaffOnRequest {
   method: string;
   headers: Record<string, string | string[] | undefined>;
   route?: { path?: unknown };
@@ -15,7 +16,8 @@ interface StaffRequest {
 /**
  * The one check in front of every /admin address (ADR 0015). It is registered for the
  * whole application, so that a new address is covered without being listed. Without a
- * session it refuses, and only an admin may do anything but read.
+ * session it refuses, and only an admin may do anything but read. It leaves the role on
+ * the request.
  */
 @Injectable()
 export class StaffGuard implements CanActivate {
@@ -34,6 +36,7 @@ export class StaffGuard implements CanActivate {
     if (user.role !== 'ADMIN' && !READING.has(request.method)) {
       throw apiError(HttpStatus.FORBIDDEN, 'READ_ONLY', 'The demo account cannot change anything');
     }
+    request.staff = { role: user.role };
     return true;
   }
 }

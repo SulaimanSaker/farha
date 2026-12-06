@@ -308,6 +308,34 @@ describe('built web app', () => {
     },
   );
 
+  it.each([
+    ['/en/admin/orders', '/en/admin/login'],
+    ['/ar/admin/orders?status=attention&page=2', '/ar/admin/login'],
+    ['/en/admin/orders/FR-0123456789', '/en/admin/login'],
+  ])('sends a visitor to %s to log in, without asking the API', async (path, login) => {
+    asked.length = 0;
+
+    const response = await get(path);
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe(login);
+    expect(asked).toEqual([]);
+  });
+
+  it.each([['/en/admin/orders'], ['/ar/admin/orders/FR-0123456789']])(
+    'never has %s cached or listed by a search engine',
+    async (path) => {
+      const response = await get(path, { cookie: `farha_staff=${'a'.repeat(43)}` });
+      const html = await response.text();
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toContain('no-store');
+      expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
+      // The API cannot answer for the session, so no order is shown.
+      expect(html).not.toContain('Mark as');
+    },
+  );
+
   it('serves the icon that its pages ask for', async () => {
     const html = await (await get('/en')).text();
     const href = /<link rel="icon" href="([^"]+)"/.exec(html)?.[1];

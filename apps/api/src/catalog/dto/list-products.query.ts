@@ -11,6 +11,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { toInteger } from '../../common/to-integer.js';
 import { LangQuery } from './lang.query.js';
 
 export const SORTS = ['newest', 'price_asc', 'price_desc'] as const;
@@ -24,10 +25,6 @@ const MAX_PRICE_FILS = 100_000_000;
 // A parameter given once arrives as a string, and repeated as a list.
 const toList = ({ value }: TransformFnParams): unknown =>
   typeof value === 'string' ? [value] : value;
-
-// Only plain digits become numbers, so that "", "1e3" or "0x10" are rejected.
-const toInteger = ({ value }: TransformFnParams): unknown =>
-  typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
 
 export class ListProductsQuery extends LangQuery {
   @IsOptional()

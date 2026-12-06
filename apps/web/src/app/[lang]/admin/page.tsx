@@ -20,7 +20,7 @@ export default async function AdminOverviewPage({ params }: PageProps<'/[lang]/a
   }
 
   return (
-    <AdminShell locale={lang} title={text.adminOverview} staff={staff}>
+    <AdminShell locale={lang} current="overview" title={text.adminOverview} staff={staff}>
       <p className="rounded-2xl bg-white p-6">{text.adminEmpty}</p>
     </AdminShell>
   );

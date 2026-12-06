@@ -32,11 +32,16 @@ export function OrderDetails({
   const cancelled = order.status === 'cancelled';
   const ranOut = order.paymentStatus === 'unpaid' && Date.parse(order.holdExpiresAt) <= now;
   // What happened to the money, when something did.
+  // A refund comes first: the order of a payment still to be refunded counts as paid too.
   const money =
-    (order.paymentStatus === 'paid' && text.paid) ||
     (order.paymentStatus === 'refunded' && text.refunded) ||
     (order.payment === 'refunding' && text.refunding) ||
+    (order.paymentStatus === 'paid' && text.paid) ||
     (order.payment === 'review' && text.paymentReview);
+  const progress =
+    order.status === 'packed' || order.status === 'shipped' || order.status === 'delivered'
+      ? text.orderProgress[order.status]
+      : null;
   // A cancelled order says why, when the reason was its hold running out.
   const waiting = held
     ? text.heldUntil.replace('{time}', formatTime(order.holdExpiresAt, locale))
@@ -57,9 +62,14 @@ export function OrderDetails({
       {state && (
         <p
           role="status"
-          className={`${order.paymentStatus === 'paid' ? 'bg-mint' : 'bg-sunny'} rounded-2xl px-4 py-3 font-medium`}
+          className={`${money === text.paid ? 'bg-mint' : 'bg-sunny'} rounded-2xl px-4 py-3 font-medium`}
         >
           {state}
+        </p>
+      )}
+      {progress && (
+        <p role="status" className="bg-mint rounded-2xl px-4 py-3 font-medium">
+          {progress}
         </p>
       )}
       <Payment locale={locale} order={order} returned={returned} unchecked={unchecked} />

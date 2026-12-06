@@ -1,4 +1,4 @@
-// Changes sent to the API from the server: gift box changes and checkout.
+// Changes sent to the API from the server: gift box, checkout, payment and logging in.
 import type { Locale } from '../i18n/config';
 import { apiRequest } from './request';
 
@@ -9,6 +9,8 @@ export interface ApiChange {
   path: string;
   locale: Locale;
   token: string | null;
+  /** The header that carries the token, both ways. The gift box's unless given. */
+  tokenHeader?: string;
   /** The visitor's address, for the API's rate limit. Null when it is not known. */
   visitor: string | null;
   body?: object;
@@ -26,11 +28,12 @@ const unavailable = { ok: false, code: 'UNAVAILABLE', fields: [] as string[] } a
 /** Never throws, so that a form can always say what happened and keep its input. */
 export async function sendChange<Body>(change: ApiChange): Promise<ChangeResult<Body>> {
   const { method, path, locale, token, visitor, body, timeoutMs } = change;
+  const { tokenHeader = TOKEN_HEADER } = change;
   try {
     const response = await apiRequest(`${path}?lang=${locale}`, {
       method,
       headers: {
-        ...(token && { [TOKEN_HEADER]: token }),
+        ...(token && { [tokenHeader]: token }),
         ...(visitor && { 'x-forwarded-for': visitor }),
         ...(body && { 'content-type': 'application/json' }),
       },
@@ -39,7 +42,7 @@ export async function sendChange<Body>(change: ApiChange): Promise<ChangeResult<
     });
     const answer: unknown = await response.json();
     if (response.ok) {
-      return { ok: true, body: answer as Body, newToken: response.headers.get(TOKEN_HEADER) };
+      return { ok: true, body: answer as Body, newToken: response.headers.get(tokenHeader) };
     }
     const { code, errors } = answer as { code?: string; errors?: { field: string }[] };
     if (response.status >= 500 || !code) {

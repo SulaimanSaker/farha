@@ -1,6 +1,7 @@
 import { Migrator } from '@mikro-orm/migrations';
 import { defineConfig } from '@mikro-orm/postgresql';
 import { fileURLToPath } from 'node:url';
+import { StaffSession, StaffUser } from '../auth/entities/index.js';
 import { Cart, CartItem } from '../cart/entities/index.js';
 import {
   GiftWrap,
@@ -43,6 +44,8 @@ export function ormOptions(
       ProductImage,
       ProductTag,
       ProductVariant,
+      StaffSession,
+      StaffUser,
       Tag,
     ],
     extensions: [Migrator],

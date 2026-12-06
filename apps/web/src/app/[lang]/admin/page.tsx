@@ -1,0 +1,27 @@
+import { notFound } from 'next/navigation';
+import { requireStaff } from '../../../admin/session';
+import { AdminShell } from '../../../components/admin/admin-shell';
+import { LoadError } from '../../../components/load-error';
+import { hasLocale } from '../../../i18n/config';
+import { getDictionary } from '../../../i18n/dictionaries';
+
+export default async function AdminOverviewPage({ params }: PageProps<'/[lang]/admin'>) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const text = getDictionary(lang);
+  const staff = await requireStaff(lang);
+
+  if (!staff) {
+    return (
+      <main className="grow px-6">
+        <LoadError message={text.adminLoadError} retry={text.retry} href={`/${lang}/admin`} />
+      </main>
+    );
+  }
+
+  return (
+    <AdminShell locale={lang} title={text.adminOverview} staff={staff}>
+      <p className="rounded-2xl bg-white p-6">{text.adminEmpty}</p>
+    </AdminShell>
+  );
+}

@@ -8,6 +8,9 @@
   --color-coral: #ff5a5f;
   --color-sunny: #ffc93c;
   --color-mint: #2ec4a6;
+  /* The dashboard, which is calmer than the shop. */
+  --color-mist: #f7f5fa;
+  --color-muted: #625474;
   --animate-bob: bob 3s ease-in-out infinite;
 
   @keyframes bob {

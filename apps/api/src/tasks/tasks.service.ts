@@ -8,6 +8,7 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from '@nestjs/common';
+import { deleteExpiredSessions } from '../auth/delete-expired-sessions.js';
 import { deleteExpiredCarts } from '../cart/delete-expired-carts.js';
 import { describeError } from '../common/describe-error.js';
 import { erasePersonalData } from '../orders/erase-personal-data.js';
@@ -24,6 +25,7 @@ const TASKS: Record<string, Task> = {
   'send refunds that are due': (em, _now, gateway) => sendDueRefunds(em, gateway),
   'erase old personal data': erasePersonalData,
   'delete expired gift boxes': deleteExpiredCarts,
+  'delete expired staff sessions': deleteExpiredSessions,
 };
 
 @Injectable()

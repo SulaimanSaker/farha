@@ -5,6 +5,7 @@
 import { MikroORM } from '@mikro-orm/postgresql';
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import { createAdmin } from '../dist/auth/create-admin.js';
 import { readEnv } from '../dist/config/env.js';
 import { createApp } from '../dist/create-app.js';
 import { ormOptions } from '../dist/database/orm-options.js';
@@ -30,6 +31,13 @@ url.pathname = `/${name}`;
 const orm = await MikroORM.init(ormOptions(url.href, { limitQueryTime: false }));
 await orm.migrator.up();
 await seedCatalog(orm.em.fork());
+// The browser tests log in with these (apps/web/e2e/admin.spec.ts). The database they
+// open exists only on this computer, only while the tests run.
+await createAdmin(
+  orm.em.fork(),
+  'an.administrator.with.a.long.address@example.com',
+  'browser-tests-only-password',
+);
 await orm.close();
 
 process.env.DATABASE_URL = url.href;

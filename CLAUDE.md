@@ -12,8 +12,9 @@ Phase 3 is complete (`docs/plans/phase-3-cart-checkout.md`): gift box, guest che
 with a stock hold, and the order page.
 Phase 4 is complete (`docs/plans/phase-4-payment-tracking.md`): payment with Stripe in
 test mode, and order tracking.
-Phase 5, login and the admin dashboard (`docs/plans/phase-5-admin.md`), has an approved
-plan. Check its status before writing code.
+Phase 5, login and the admin dashboard (`docs/plans/phase-5-admin.md`), is being built.
+Step 5A (accounts, sessions, roles, login and an empty dashboard) is built. Steps 5B to
+5D are not. Check the plan before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -34,9 +35,10 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm install` | Install dependencies |
 | `pnpm db:up` / `pnpm db:down` | Start or stop local PostgreSQL |
 | `pnpm db:setup` | Start the database, migrate it and write the sample catalog |
+| `pnpm --filter @farha/api admin:create` | Make an admin account; asks for the password in the terminal |
 | `pnpm --filter @farha/api db:create-migration` | Create a migration after an entity change, then add it to `migrations/index.ts` |
 | `node scripts/make-product-illustrations.mjs` | Redraw the sample product images |
-| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`, `/orders/:number/pay`, `/orders/:number/payment-check`, `/orders/track`, `/orders/latest`, `/payments/webhook`) |
+| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`, `/orders/:number/pay`, `/orders/:number/payment-check`, `/orders/track`, `/orders/latest`, `/payments/webhook`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/me`) |
 | `pnpm dev:web` | Run the web app with reload, on port 3000 (catalog pages need `pnpm dev:api`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |

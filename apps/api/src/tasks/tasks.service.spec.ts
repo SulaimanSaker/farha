@@ -29,14 +29,14 @@ describe('TasksService', () => {
     expect(fork).toHaveBeenCalledTimes(0);
 
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(fork).toHaveBeenCalledTimes(4);
+    expect(fork).toHaveBeenCalledTimes(5);
 
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(fork).toHaveBeenCalledTimes(8);
+    expect(fork).toHaveBeenCalledTimes(10);
 
     tasks.onModuleDestroy();
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(fork).toHaveBeenCalledTimes(8);
+    expect(fork).toHaveBeenCalledTimes(10);
   });
 
   it('logs a failure without its message', async () => {
@@ -46,6 +46,7 @@ describe('TasksService', () => {
     expect(logged).toContain('Could not release expired holds');
     expect(logged).toContain('Could not send refunds that are due');
     expect(logged).toContain('Could not delete expired gift boxes');
+    expect(logged).toContain('Could not delete expired staff sessions');
     expect(logged).not.toContain('sender@example.com');
   });
 });

@@ -266,6 +266,48 @@ describe('built web app', () => {
     }
   });
 
+  it.each([['en'], ['ar']])(
+    'sends a visitor to /%s/admin to log in, without asking the API',
+    async (lang) => {
+      asked.length = 0;
+
+      const response = await get(`/${lang}/admin`);
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get('location')).toBe(`/${lang}/admin/login`);
+      expect(asked.filter((path) => path.startsWith('/auth'))).toEqual([]);
+    },
+  );
+
+  it.each([['/en/admin'], ['/ar/admin/login']])(
+    'never has %s cached or listed by a search engine',
+    async (path) => {
+      // With a session the API cannot answer for, so that the page itself is sent.
+      const response = await get(path, { cookie: `farha_staff=${'a'.repeat(43)}` });
+      const html = await response.text();
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('cache-control')).toContain('no-store');
+      expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
+    },
+  );
+
+  it.each([
+    ['en', 'We couldn&#x27;t load the dashboard.'],
+    ['ar', 'تعذّر تحميل لوحة التحكم.'],
+  ])(
+    'says in /%s that the dashboard could not load, and shows nothing of it',
+    async (lang, error) => {
+      const html = await (
+        await get(`/${lang}/admin`, { cookie: `farha_staff=${'a'.repeat(43)}` })
+      ).text();
+
+      expect(html).toContain(error);
+      expect(html).toContain(`href="/${lang}/admin"`);
+      expect(html).not.toContain('<nav');
+    },
+  );
+
   it('serves the icon that its pages ask for', async () => {
     const html = await (await get('/en')).text();
     const href = /<link rel="icon" href="([^"]+)"/.exec(html)?.[1];

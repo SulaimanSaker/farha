@@ -6,6 +6,7 @@ import type { LineView } from '../../cart/view';
 import type { Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
 import { LinkPending } from '../link-pending';
+import { PicturePlaceholder } from '../shop/picture-placeholder';
 import { QuantitySelect } from './quantity-select';
 import { ERROR, SECOND_BUTTON } from './styles';
 
@@ -34,7 +35,7 @@ export function BoxLine({
 
   return (
     <li className="flex flex-col gap-4 rounded-[2rem] bg-white p-4 sm:flex-row sm:p-5">
-      {line.image && (
+      {line.image ? (
         <Image
           src={line.image.path}
           alt={line.image.alt}
@@ -43,6 +44,8 @@ export function BoxLine({
           unoptimized
           className="size-28 shrink-0 rounded-3xl sm:size-40"
         />
+      ) : (
+        <PicturePlaceholder name={line.name} className="size-28 shrink-0 rounded-3xl sm:size-40" />
       )}
       <div className="flex min-w-0 grow flex-col gap-2">
         <h2 className="font-display text-2xl font-extrabold">

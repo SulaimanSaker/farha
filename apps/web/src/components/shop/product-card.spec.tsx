@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import type { ProductSummary } from '../../api/catalog';
 import { getDictionary } from '../../i18n/dictionaries';
 import { ProductCard } from './product-card';
 
-const product = {
+const product: ProductSummary = {
   slug: 'mug',
   name: 'Mug',
   priceFils: 6500,
@@ -11,7 +12,7 @@ const product = {
   inStock: true,
 };
 
-const render = (changes: Partial<typeof product>) =>
+const render = (changes: Partial<ProductSummary>) =>
   renderToStaticMarkup(
     <ProductCard product={{ ...product, ...changes }} locale="en" text={getDictionary('en')} />,
   );
@@ -25,6 +26,18 @@ describe('product card', () => {
     expect(heading).toContain('href="/en/products/mug"');
     expect(heading).toContain('>Mug<');
     expect(html).toContain('65');
+  });
+
+  it('shows a plain square with the first letter for a product with no picture', () => {
+    const html = render({ image: null });
+
+    expect(html).not.toContain('<img');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('>M</div>');
+  });
+
+  it('shows no square when there is a picture', () => {
+    expect(render({})).not.toContain('>M</div>');
   });
 
   // No sample product is sold out, so the browser tests cannot show this.

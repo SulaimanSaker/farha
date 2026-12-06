@@ -169,6 +169,36 @@ Caddy
 - The answer to a cancel says in `payment` whether the refund went through (`refunded`)
   or is still due (`refunding`).
 
+## Dashboard products API
+
+| Endpoint | Role | Does |
+|---|---|---|
+| `GET /admin/products?status&search&page` | both | 20 products a page, newest first, hidden ones too, and the total |
+| `GET /admin/products/:slug` | both | One product with both languages, tags, variants and their stock |
+| `POST /admin/products` | `ADMIN` | Makes a product, hidden, with its first variant |
+| `PATCH /admin/products/:slug` `{ ..., basedOn }` | `ADMIN` | Changes names, descriptions, price and tags |
+| `POST /admin/products/:slug/show`, `/hide` | `ADMIN` | Shows the product in the shop, or hides it |
+| `POST /admin/products/:slug/variants` | `ADMIN` | Adds a variant |
+| `PATCH /admin/products/:slug/variants/:sku` | `ADMIN` | Changes a variant's names and color, never its stock |
+| `POST /admin/products/:slug/variants/:sku/stock` `{ change }` | `ADMIN` | Adds a number to the stock, or takes one off |
+
+- Addresses use the slug and the SKU, which never change. The slug is made once from the
+  English name (`PRODUCT_NAME_TAKEN` if another product has it); the SKU is typed when the
+  variant is made (`SKU_TAKEN`). `new` is not allowed as a slug: it is the add form's address. A product is made hidden and with one variant; variants are
+  never removed, and a product has at most 12.
+- Stock only moves by a number. The variant row is locked with the lock that checkout and
+  cancelling take, the number is added, and a result below 0 (`STOCK_BELOW_ZERO`) or above
+  100,000 (`STOCK_TOO_HIGH`) is refused with nothing changed. A change of the names never
+  writes stock, so it cannot undo a sale.
+- A change of the details carries the product's `updatedAt` as `basedOn`. The product is
+  locked, and a form older than the last change gets `PRODUCT_CHANGED`. A change of the tags
+  alone also moves `updatedAt`, which the API sets itself.
+- Prices are whole fils, as everywhere. The web server turns the AED a person types into
+  fils with text and integer arithmetic only.
+- Changes go through the entities, so the search text is kept current by their hooks.
+- Hiding takes a product out of the shop, search and its page, and shows a gift box that
+  holds it as no longer sold. Orders already made are not touched.
+
 ## Tasks
 
 The API runs five tasks every minute, each safe to run twice at once:
@@ -233,8 +263,17 @@ log failed statements or error details (`compose.yaml`).
 - `/[lang]/admin/login` has the login form and "Look around"; `/[lang]/admin` is the
   dashboard, empty so far. `/[lang]/admin/orders` lists orders, with a filter and a search
   in the address, and `/[lang]/admin/orders/[number]` shows one, with the next step and a
-  cancel block that has to be opened first. All work without JavaScript, are never cached
-  and ask search engines not to list them. The shop's footer links to the dashboard.
+  cancel block that has to be opened first. `/[lang]/admin/products` lists products, with a
+  filter and a search in the address; `/products/new` adds one; `/products/[slug]` has a form
+  for the details, one to show or hide, and for each variant a form for its names and color
+  and one to add or remove stock. All work without JavaScript, are never cached and ask
+  search engines not to list them. The shop's footer links to the dashboard.
+- The product forms are server actions too. The price is read before the API is asked, in
+  Western or Arabic digits, and a form that cannot be read is answered without a request.
+  The details form starts again from what is saved whenever that changes, also after a
+  refusal. The demo gets the facts as text and a note, with no forms.
+- A product with no picture shows a plain tinted square with its first letter in the shop's
+  cards, on its page and in a gift box.
 - The order buttons are server actions. After each, the page shows the order as it now is,
   also when the API refused. The demo is not offered the buttons; the API refuses them anyway.
 - The shopper's order page shows Packed, Shipped and Delivered, and the refund texts do not

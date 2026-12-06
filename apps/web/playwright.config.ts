@@ -17,6 +17,8 @@ const BROKEN_WEB = 'http://127.0.0.1:3102';
 // The Chrome already installed, so that no browser has to be downloaded.
 const channel = 'chrome';
 
+const PRODUCT_TESTS = /admin-products\.spec\.ts$/;
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -28,10 +30,34 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: { baseURL: WEB, trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], channel } },
+    {
+      name: 'desktop',
+      testIgnore: PRODUCT_TESTS,
+      use: { ...devices['Desktop Chrome'], channel },
+    },
     // Behavior is the same on a phone, so only tests tagged @phone run there: those about
     // screen size or touch, and one main journey a page.
-    { name: 'phone', grep: /@phone/, use: { ...devices['Pixel 7'], channel } },
+    {
+      name: 'phone',
+      grep: /@phone/,
+      testIgnore: PRODUCT_TESTS,
+      use: { ...devices['Pixel 7'], channel },
+    },
+    // The product tests show new gifts in the shop, which the shop tests count, so they run
+    // when every other test is done.
+    {
+      name: 'products-desktop',
+      testMatch: PRODUCT_TESTS,
+      dependencies: ['desktop', 'phone'],
+      use: { ...devices['Desktop Chrome'], channel },
+    },
+    {
+      name: 'products-phone',
+      testMatch: PRODUCT_TESTS,
+      grep: /@phone/,
+      dependencies: ['desktop', 'phone'],
+      use: { ...devices['Pixel 7'], channel },
+    },
   ],
   webServer: [
     {

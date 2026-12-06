@@ -8,7 +8,7 @@ import type {
 } from './dto/responses.js';
 import type { GiftWrap, Product, ProductImage, ProductVariant, Tag } from './entities/index.js';
 
-const LOW_STOCK_AT_MOST = 5;
+export const LOW_STOCK_AT_MOST = 5;
 
 const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;
 

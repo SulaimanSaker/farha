@@ -11,12 +11,12 @@ import { LogoutButton } from './logout-button';
 const SIDE_LINK =
   'flex min-h-12 items-center rounded-2xl px-4 font-medium focus-visible:outline-sunny';
 
-export type AdminPage = 'overview' | 'orders';
+export type AdminPage = 'overview' | 'orders' | 'products';
 
-// Orders and Products come with the steps that build them.
 const MENU = [
   { page: 'overview', path: '', label: 'adminOverview' },
   { page: 'orders', path: '/orders', label: 'adminOrders' },
+  { page: 'products', path: '/products', label: 'adminProducts' },
 ] as const;
 
 /** The dashboard's frame: its menu, the page's title, and who is logged in. */

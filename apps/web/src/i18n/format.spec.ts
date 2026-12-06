@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getDictionary } from './dictionaries';
-import { formatCount, formatPrice } from './format';
+import { formatCount, formatDateTime, formatPrice } from './format';
 
 // Intl puts invisible direction marks and non-breaking spaces into its output.
 const visible = (text: string) => text.replace(/\p{Cf}/gu, '').replace(/\s/g, ' ');
@@ -43,5 +43,19 @@ describe('counting gifts', () => {
     [103, '103 هدايا'],
   ])('says %i in Arabic as "%s"', (count, expected) => {
     expect(formatCount(getDictionary('ar').giftCount, count, 'ar')).toBe(expected);
+  });
+});
+
+describe('dates of orders', () => {
+  it('shows the day and the time in the UAE, whatever the visitor clock says', () => {
+    // 21:30 UTC is already the next day, 01:30, in the UAE.
+    expect(visible(formatDateTime('2026-12-05T21:30:00.000Z', 'en'))).toBe('6 Dec 2026, 1:30 AM');
+  });
+
+  it('writes Arabic dates with Western digits', () => {
+    const date = visible(formatDateTime('2026-12-05T10:00:00.000Z', 'ar'));
+
+    expect(date).toMatch(/\d/);
+    expect(date).not.toMatch(/[٠-٩]/);
   });
 });

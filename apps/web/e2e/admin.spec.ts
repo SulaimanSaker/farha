@@ -1,14 +1,9 @@
 // Getting into the dashboard and out of it, as staff and as a visitor.
 import { expect, type Page, test } from '@playwright/test';
 import { asNewVisitor, field, heading, main, overflow, ready, said } from './ordering';
+import { ADMIN } from './staff';
 
 test.beforeEach(async ({ context }) => asNewVisitor(context));
-
-// The account start-e2e-api.mjs makes for each run.
-const ADMIN = {
-  email: 'an.administrator.with.a.long.address@example.com',
-  password: 'browser-tests-only-password',
-};
 
 const text = {
   en: {

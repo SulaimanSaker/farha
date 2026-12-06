@@ -130,6 +130,62 @@ describe('an order', () => {
     expect(html).toContain('The hold on these gifts has ended. This order was cancelled.');
   });
 
+  it.each(['en', 'ar'] as const)(
+    'says that a cancelled paid order will be refunded, not that the payment arrived, in /%s',
+    (locale) => {
+      const text = getDictionary(locale);
+      // As after an admin cancels a paid order, before and after the refund goes through.
+      const refunding = show(
+        { status: 'cancelled', paymentStatus: 'paid', payment: 'refunding' },
+        before,
+        locale,
+      );
+      const refunded = show(
+        { status: 'cancelled', paymentStatus: 'refunded', payment: 'none' },
+        before,
+        locale,
+      );
+
+      expect(refunding).toContain(text.refunding);
+      expect(refunding).not.toContain(text.paid);
+      expect(refunded).toContain(text.refunded);
+      expect(refunded).not.toContain(text.paid);
+      expect(hasButton(refunding) || hasButton(refunded)).toBe(false);
+    },
+  );
+
+  it('does not say that a payment came too late: a cancelled order may have been paid on time', () => {
+    for (const locale of ['en', 'ar'] as const) {
+      const text = getDictionary(locale);
+      const all = [text.refunding, text.refunded, text.paymentStates.refunding].join(' ');
+
+      expect(all).not.toMatch(/late|arrived after|متأخر|بعد إلغاء/);
+    }
+  });
+
+  it.each(['packed', 'shipped', 'delivered'] as const)(
+    'says when it is %s, next to the payment, in both languages',
+    (status) => {
+      for (const locale of ['en', 'ar'] as const) {
+        const html = show({ status, paymentStatus: 'paid', payment: 'none' }, before, locale);
+        const text = getDictionary(locale);
+
+        expect(html).toContain(text.orderProgress[status]);
+        expect(html).toContain(text.paid);
+      }
+    },
+  );
+
+  it('says nothing of progress before it is packed, or once it is cancelled', () => {
+    for (const status of ['placed', 'cancelled'] as const) {
+      const html = show({ status }, before, 'en');
+
+      expect(html).not.toContain('has been packed');
+      expect(html).not.toContain('has been shipped');
+      expect(html).not.toContain('has been delivered');
+    }
+  });
+
   it.each(['en', 'ar'] as const)('says in /%s who else can see it, and for how long', (locale) => {
     const html = show({}, before, locale);
 

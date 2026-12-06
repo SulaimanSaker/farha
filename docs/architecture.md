@@ -3,8 +3,8 @@
 Built so far: the web app skeleton in both languages, the catalog tables with sample
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
 and guest checkout, API and pages (phase 3), and payment and order tracking, API and pages
-(phase 4), and staff login with an empty dashboard (step 5A). The rest of the dashboard,
-Farfoor and production are planned, not built.
+(phase 4), and staff login with the order pages of the dashboard (steps 5A and 5B). The
+products and overview pages, Farfoor and production are planned, not built.
 
 ## Overview
 
@@ -136,11 +136,38 @@ Caddy
 - ADR 0015 holds the design. A new session's token comes back in the `x-staff-token`
   header, which later requests send. The database keeps only its hash, for 8 hours.
 - One guard covers every route under `/admin`: no session is `NOT_LOGGED_IN`, and a
-  `DEMO` write is `READ_ONLY`. No such route exists yet.
+  `DEMO` write is `READ_ONLY`. It also puts the role on the request, which a controller
+  reads with `@CurrentStaff()`; a request without one is refused, not treated as an admin's.
 - At most 5 logins and 10 `DEMO` entries a minute per visitor.
 - A wrong email and a wrong password both answer `LOGIN_FAILED`.
 - `pnpm --filter @farha/api admin:create` makes an admin (12 to 128 characters). On a
   server: `node dist/database/cli.js create-admin`, in a terminal.
+
+## Dashboard orders API
+
+| Endpoint | Role | Does |
+|---|---|---|
+| `GET /admin/orders?status&search&page` | both | 20 orders a page, newest first, and the total |
+| `GET /admin/orders/:number` | both | One order with the customer and the gifts |
+| `POST /admin/orders/:number/advance` `{ from }` | `ADMIN` | Placed → Packed → Shipped → Delivered |
+| `POST /admin/orders/:number/cancel` | `ADMIN` | Cancels a placed or packed order |
+
+- `status` is an order status or `attention`: a payment that does not match, or a refund
+  still to be sent. `search` is a part of an order number and nothing else, so a search
+  cannot guess a name, an email or an address.
+- `DEMO` is masked in one place (`to-admin-order.ts`): names and email are the first
+  letter and `•••`, address and card messages are empty, and `masked` is true. Any role
+  but `ADMIN` is masked.
+- Next step: the order is locked, and moves only if it is in the status `from`
+  (`ORDER_CHANGED` otherwise). An unpaid order is `ORDER_NOT_PAID`.
+- Cancel: an open payment page is closed first, with the code the hold task uses; if Stripe
+  cannot be reached or will not close it, `PAYMENT_UNAVAILABLE` and nothing changes. Then,
+  in one transaction, the order is locked and cancelled, the stock returned, and a payment
+  that came in marked `refund_due`. The refund is asked for after the transaction; if it
+  fails, the task that sends due refunds tries again. With no Stripe keys, an order with
+  a payment is refused. A shipped or delivered order is `ORDER_CANNOT_CANCEL`.
+- The answer to a cancel says in `payment` whether the refund went through (`refunded`)
+  or is still due (`refunding`).
 
 ## Tasks
 
@@ -204,8 +231,14 @@ log failed statements or error details (`compose.yaml`).
 ## Dashboard pages
 
 - `/[lang]/admin/login` has the login form and "Look around"; `/[lang]/admin` is the
-  dashboard, empty so far. Both work without JavaScript, are never cached and ask search
-  engines not to list them. The shop's footer links to the dashboard.
+  dashboard, empty so far. `/[lang]/admin/orders` lists orders, with a filter and a search
+  in the address, and `/[lang]/admin/orders/[number]` shows one, with the next step and a
+  cancel block that has to be opened first. All work without JavaScript, are never cached
+  and ask search engines not to list them. The shop's footer links to the dashboard.
+- The order buttons are server actions. After each, the page shows the order as it now is,
+  also when the API refused. The demo is not offered the buttons; the API refuses them anyway.
+- The shopper's order page shows Packed, Shipped and Delivered, and the refund texts do not
+  say a payment came late.
 - The session's token is in the `farha_staff` cookie, which scripts cannot read.
 - Each dashboard page checks the session itself: a layout is not run again between pages.
 - The dashboard has a frame of its own. The shop's header and footer are in the

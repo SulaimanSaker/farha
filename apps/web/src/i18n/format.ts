@@ -38,3 +38,15 @@ export function formatCount(forms: PluralForms, count: number, locale: Locale): 
   const form = forms[new Intl.PluralRules(INTL_LOCALE[locale]).select(count)] ?? forms.other;
   return form.replace('{count}', formatNumber(count, locale));
 }
+
+/** A date and time in the UAE, where the shop is, whatever the visitor's clock says. */
+export function formatDateTime(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'Asia/Dubai',
+  }).format(new Date(iso));
+}

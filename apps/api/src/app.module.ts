@@ -1,6 +1,7 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CartModule } from './cart/cart.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
@@ -37,6 +38,7 @@ export class AppModule {
         DatabaseModule.register(env.databaseUrl),
         ThrottlerModule.forRoot([RATE_LIMIT]),
         PaymentsModule.register(payments),
+        AdminModule,
         AuthModule,
         CartModule,
         CatalogModule,

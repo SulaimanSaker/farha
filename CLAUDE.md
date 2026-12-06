@@ -16,8 +16,9 @@ Phase 5, login and the admin dashboard (`docs/plans/phase-5-admin.md`), is being
 Step 5A (accounts, sessions, roles, login and an empty dashboard) is built. Step 5B
 (orders: list, details, next step, cancel with refund, masking for `DEMO`;
 `docs/plans/phase-5b-admin-orders.md`) is built. Step 5C (products: list, add, change, show
-and hide, stock; `docs/plans/phase-5c-admin-products.md`) is built. Step 5D is not. Check
-the plan before writing code.
+and hide, stock; `docs/plans/phase-5c-admin-products.md`) is built. Step 5D (the overview: figures, daily sales, best sellers, gifts running low,
+sample orders; `docs/plans/phase-5d-admin-overview.md`) is built, so phase 5 is built and
+waits for its review. Check the plan before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -39,9 +40,11 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm db:up` / `pnpm db:down` | Start or stop local PostgreSQL |
 | `pnpm db:setup` | Start the database, migrate it and write the sample catalog |
 | `pnpm --filter @farha/api admin:create` | Make an admin account; asks for the password in the terminal |
+| `pnpm --filter @farha/api db:seed-orders` | Write about 40 invented orders over the last 14 days for the demo, in place of earlier ones; needs `db:seed` first |
+| `pnpm --filter @farha/api db:remove-sample-orders` | Delete those invented orders and no others |
 | `pnpm --filter @farha/api db:create-migration` | Create a migration after an entity change, then add it to `migrations/index.ts` |
 | `node scripts/make-product-illustrations.mjs` | Redraw the sample product images |
-| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`, `/orders/:number/pay`, `/orders/:number/payment-check`, `/orders/track`, `/orders/latest`, `/payments/webhook`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/me`, `/admin/orders`, `/admin/orders/:number`, `/admin/orders/:number/advance`, `/admin/orders/:number/cancel`, `/admin/products`, `/admin/products/:slug`, `/admin/products/:slug/show`, `/admin/products/:slug/hide`, `/admin/products/:slug/variants`, `/admin/products/:slug/variants/:sku`, `/admin/products/:slug/variants/:sku/stock`) |
+| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`, `/orders/:number/pay`, `/orders/:number/payment-check`, `/orders/track`, `/orders/latest`, `/payments/webhook`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/me`, `/admin/orders`, `/admin/orders/:number`, `/admin/orders/:number/advance`, `/admin/orders/:number/cancel`, `/admin/products`, `/admin/products/:slug`, `/admin/products/:slug/show`, `/admin/products/:slug/hide`, `/admin/products/:slug/variants`, `/admin/products/:slug/variants/:sku`, `/admin/products/:slug/variants/:sku/stock`, `/admin/stats`) |
 | `pnpm dev:web` | Run the web app with reload, on port 3000 (catalog pages need `pnpm dev:api`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |

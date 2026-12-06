@@ -1,6 +1,9 @@
 import { notFound } from 'next/navigation';
+import { loadForStaff } from '../../../admin/load';
 import { requireStaff } from '../../../admin/session';
+import { getAdminStats } from '../../../api/admin-stats';
 import { AdminShell } from '../../../components/admin/admin-shell';
+import { Overview } from '../../../components/admin/overview/overview';
 import { LoadError } from '../../../components/load-error';
 import { hasLocale } from '../../../i18n/config';
 import { getDictionary } from '../../../i18n/dictionaries';
@@ -10,8 +13,9 @@ export default async function AdminOverviewPage({ params }: PageProps<'/[lang]/a
   if (!hasLocale(lang)) notFound();
   const text = getDictionary(lang);
   const staff = await requireStaff(lang);
+  const answer = staff && (await loadForStaff(lang, (token) => getAdminStats(token, lang)));
 
-  if (!staff) {
+  if (!staff || answer?.kind !== 'ok') {
     return (
       <main className="grow px-6">
         <LoadError message={text.adminLoadError} retry={text.retry} href={`/${lang}/admin`} />
@@ -21,7 +25,7 @@ export default async function AdminOverviewPage({ params }: PageProps<'/[lang]/a
 
   return (
     <AdminShell locale={lang} current="overview" title={text.adminOverview} staff={staff}>
-      <p className="rounded-2xl bg-white p-6">{text.adminEmpty}</p>
+      <Overview locale={lang} stats={answer.value} />
     </AdminShell>
   );
 }

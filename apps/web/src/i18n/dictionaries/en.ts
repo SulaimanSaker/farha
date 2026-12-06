@@ -276,7 +276,6 @@ export const en = {
   logOut: 'Log out',
   loggingOut: 'Logging out…',
   logOutFailed: 'We could not log you out. Please try again.',
-  adminEmpty: 'There is nothing here yet.',
   adminLoadError: "We couldn't load the dashboard.",
 
   orderProgress: {
@@ -454,6 +453,32 @@ export const en = {
     READ_ONLY: 'The demo cannot change anything.',
     UNAVAILABLE: 'We could not finish that. Please look at the product and try again.',
   },
+
+  overviewPeriod: 'The last 7 days',
+  figureSales: 'Sales',
+  figureOrders: 'Paid orders',
+  figureAverage: 'Average order',
+  figureNone: 'None',
+  salesByDayTitle: 'Sales by day',
+  salesByDayNote: 'Orders that are paid and not cancelled, counted on the day they were placed.',
+  salesColumns: { day: 'Day', orders: 'Orders', sales: 'Sales' },
+  salesTotal: 'Total',
+  noSalesYet: 'There are no sales in the last 7 days.',
+  topGiftsTitle: 'Best sellers',
+  topGiftsEmpty: 'Nothing was sold in the last 7 days.',
+  piecesSold: { one: '{count} piece sold', other: '{count} pieces sold' } as PluralForms,
+  runningLowTitle: 'Running low',
+  runningLowEmpty: 'Nothing is running low.',
+  runningLowLeft: '{stock} left',
+  runningLowMore: {
+    one: '{count} more is not shown.',
+    other: '{count} more are not shown.',
+  } as PluralForms,
+  needsPersonLine: {
+    one: '{count} order needs a person.',
+    other: '{count} orders need a person.',
+  } as PluralForms,
+  needsPersonLink: 'Look at them',
 };
 
 export type Dictionary = typeof en;

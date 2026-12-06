@@ -17,7 +17,7 @@ const BROKEN_WEB = 'http://127.0.0.1:3102';
 // The Chrome already installed, so that no browser has to be downloaded.
 const channel = 'chrome';
 
-const PRODUCT_TESTS = /admin-products\.spec\.ts$/;
+const LATE_TESTS = /admin-(products|overview)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -32,7 +32,7 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testIgnore: PRODUCT_TESTS,
+      testIgnore: LATE_TESTS,
       use: { ...devices['Desktop Chrome'], channel },
     },
     // Behavior is the same on a phone, so only tests tagged @phone run there: those about
@@ -40,20 +40,21 @@ export default defineConfig({
     {
       name: 'phone',
       grep: /@phone/,
-      testIgnore: PRODUCT_TESTS,
+      testIgnore: LATE_TESTS,
       use: { ...devices['Pixel 7'], channel },
     },
-    // The product tests show new gifts in the shop, which the shop tests count, so they run
-    // when every other test is done.
+    // These run when every other test is done. The product tests show new gifts in the shop,
+    // which the shop tests count. The overview tests compare the sales with what they were a
+    // moment ago, which another test would change by cancelling an order at the same time.
     {
-      name: 'products-desktop',
-      testMatch: PRODUCT_TESTS,
+      name: 'late-desktop',
+      testMatch: LATE_TESTS,
       dependencies: ['desktop', 'phone'],
       use: { ...devices['Desktop Chrome'], channel },
     },
     {
-      name: 'products-phone',
-      testMatch: PRODUCT_TESTS,
+      name: 'late-phone',
+      testMatch: LATE_TESTS,
       grep: /@phone/,
       dependencies: ['desktop', 'phone'],
       use: { ...devices['Pixel 7'], channel },

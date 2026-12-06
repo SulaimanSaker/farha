@@ -19,4 +19,4 @@ supersedes them.
 | [0012](0012-forgiving-search-text-column.md) | Search a normalized text column | Accepted |
 | [0013](0013-forms-post-to-the-web-server.md) | Forms post to the web server, which calls the API | Accepted |
 | [0014](0014-payment-through-stripe-checkout.md) | One Stripe page per order, closed before stock is released | Accepted |
-| [0015](0015-staff-sessions-and-one-admin-check.md) | Staff sessions in the database, one admin check | Proposed |
+| [0015](0015-staff-sessions-and-one-admin-check.md) | Staff sessions in the database, one admin check | Accepted |

@@ -1,6 +1,6 @@
 # 0015. Staff sessions kept in the database, checked in one place
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-05
 
 ## Context

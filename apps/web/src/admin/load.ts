@@ -1,6 +1,6 @@
 // Asking the API for a dashboard page's data. Server only.
 import { redirect } from 'next/navigation';
-import type { Read } from '../api/admin-orders';
+import type { Read } from '../api/admin-read';
 import type { Locale } from '../i18n/config';
 import { readStaffToken } from './token';
 

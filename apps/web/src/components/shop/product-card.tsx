@@ -6,6 +6,7 @@ import type { Dictionary } from '../../i18n/dictionaries/en';
 import { formatPrice } from '../../i18n/format';
 import { productHref } from '../../product/variants';
 import { LinkPending } from '../link-pending';
+import { PicturePlaceholder } from './picture-placeholder';
 
 /** The whole card leads to the product; the link's name is the product's name. */
 export function ProductCard({
@@ -22,7 +23,7 @@ export function ProductCard({
 }) {
   return (
     <li className="has-focus-visible:outline-grape relative flex flex-col gap-2 rounded-3xl bg-white p-3 has-focus-visible:outline-3">
-      {product.image && (
+      {product.image ? (
         <Image
           src={product.image.path}
           alt={product.image.alt}
@@ -32,6 +33,8 @@ export function ProductCard({
           unoptimized
           className="aspect-square w-full rounded-2xl"
         />
+      ) : (
+        <PicturePlaceholder name={product.name} className="aspect-square w-full rounded-2xl" />
       )}
       <Heading className="font-display text-xl leading-snug font-bold">
         <Link

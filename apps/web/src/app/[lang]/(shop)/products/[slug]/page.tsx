@@ -11,6 +11,7 @@ import { LinkPending } from '../../../../../components/link-pending';
 import { LoadError } from '../../../../../components/load-error';
 import { AvailabilityStatus } from '../../../../../components/product/availability-status';
 import { RelatedGifts } from '../../../../../components/product/related-gifts';
+import { PicturePlaceholder } from '../../../../../components/shop/picture-placeholder';
 import { VariantPicker } from '../../../../../components/product/variant-picker';
 import { hasLocale, type Locale } from '../../../../../i18n/config';
 import { getDictionary } from '../../../../../i18n/dictionaries';
@@ -116,7 +117,7 @@ function Details({
 
   return (
     <div className="-mt-8 grid items-start gap-8 md:grid-cols-2">
-      {picture && (
+      {picture ? (
         <Image
           src={picture.path}
           alt={picture.alt}
@@ -125,6 +126,11 @@ function Details({
           unoptimized
           loading="eager"
           className="mx-auto aspect-square w-full max-w-xl rounded-[3rem]"
+        />
+      ) : (
+        <PicturePlaceholder
+          name={product.name}
+          className="mx-auto aspect-square w-full max-w-xl rounded-[3rem] text-9xl"
         />
       )}
       <div className="flex flex-col gap-5">

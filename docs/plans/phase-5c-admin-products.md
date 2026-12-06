@@ -257,3 +257,27 @@ All three recommendations were approved.
 3. **Hiding a product leaves orders already made alone.** Recommended: an unpaid order may
    still be paid, because the shopper already has the stock held. The other way is to
    cancel those orders, which would be a surprise.
+
+## Differences found while building
+
+- An error answer from the API can carry the stock there is (`STOCK_BELOW_ZERO`), but the
+  web server keeps only the error code. The page says "There is not that much in stock to
+  remove" and shows the stock from the page it loads again.
+- The first variant of a new product is checked inside the API as one field, `variant`, so
+  the form cannot mark which of its fields was wrong. The form checks the starting stock
+  itself, and the inputs limit length, which covers most mistakes.
+- A page past the last one, in a list that has products, says "There are no products on
+  this page." instead of "There are no products yet." Found by the browser test. The
+  order list still says "no orders yet" there; that is older code and was left alone.
+- The demo's read-only page shows names, descriptions, price, variants and stock as text. It
+  does not list the tags.
+- The address `new` is refused for a product (`PRODUCT_NAME_TAKEN`), because `/admin/products/new`
+  is the add form and a product with that address could never be opened. Found by the AI
+  review.
+- The "No color" box says that it overrides the picker, because a picked color was lost
+  silently when the box stayed ticked. Found by the AI review.
+- The browser tests of products run after all the others (two extra projects in
+  `playwright.config.ts`), because a shown product changes the number of gifts that the shop
+  tests count. Found when the whole run failed in 7 shop tests.
+- `Read` and its fetch moved from `api/admin-orders.ts` to `api/admin-read.ts`, so that
+  both lists use one copy.

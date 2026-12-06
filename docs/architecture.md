@@ -199,6 +199,28 @@ Caddy
 - Hiding takes a product out of the shop, search and its page, and shows a gift box that
   holds it as no longer sold. Orders already made are not touched.
 
+## Dashboard overview API
+
+| Endpoint | Role | Does |
+|---|---|---|
+| `GET /admin/stats?lang` | both | The last 7 days: sales by day, totals, best gifts, what is running low, and how many orders need a person |
+
+- A sale is an order that is paid and not cancelled (`sales-queries.ts`, one definition for
+  every figure). Unpaid, cancelled (also while a refund is due) and refunded orders are not
+  sales. An order counts on the day it was placed: it stores no time of payment.
+- The 7 days are today and the 6 before it, from midnight in the UAE (`Asia/Dubai`, no summer
+  time). The days are grouped in SQL with `AT TIME ZONE`, so the server's zone does not matter,
+  and a day with no sales is in the answer as 0. The clock is passed in, so a test chooses the day.
+- The average order is sales over orders in whole fils, halves up, with integers only.
+- Best gifts: the 5 products with the most pieces in those orders, a tie going to the lower
+  name. Running low: variants of shown products with 5 or fewer left, fewest first, at most 10,
+  and the total.
+- Nothing in it is about a customer, so both roles get the same answer.
+- `db:seed-orders` writes about 40 invented orders over 14 days, in place of earlier ones, for
+  the demo. They have numbers that start `FR-S4MP1E`, no payment, no variant, and are never
+  unpaid and placed, so they never reach Stripe, give back stock that was not taken, or get
+  released by the hold task. `db:remove-sample-orders` deletes the orders with that prefix and a made-up email, and no other.
+
 ## Tasks
 
 The API runs five tasks every minute, each safe to run twice at once:
@@ -268,6 +290,10 @@ log failed statements or error details (`compose.yaml`).
   for the details, one to show or hide, and for each variant a form for its names and color
   and one to add or remove stock. All work without JavaScript, are never cached and ask
   search engines not to list them. The shop's footer links to the dashboard.
+- `/[lang]/admin` is the overview: three figures, bars of the sales of each day with a table
+  of the same numbers (the bars are for the eyes, the table is read aloud), the best sellers and
+  what is running low, each linked to its product, and a line that leads to the orders that
+  need a person. It works without JavaScript and needs no chart package.
 - The product forms are server actions too. The price is read before the API is asked, in
   Western or Arabic digits, and a form that cannot be read is answered without a request.
   The details form starts again from what is saved whenever that changes, also after a

@@ -50,3 +50,24 @@ export function formatDateTime(iso: string, locale: Locale): string {
     timeZone: 'Asia/Dubai',
   }).format(new Date(iso));
 }
+
+/**
+ * A day of the shop, from `YYYY-MM-DD`, as its weekday and date. The day is read at noon in
+ * the shop's time, so that no time zone can move it to another day.
+ */
+export function formatShopDay(date: string, locale: Locale, long = false): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    weekday: 'short',
+    day: 'numeric',
+    ...(long && { month: 'short' }),
+    timeZone: 'Asia/Dubai',
+  }).format(new Date(`${date}T12:00:00+04:00`));
+}
+
+/** Only the day of the month, for a label that has to fit under a narrow bar. */
+export function formatShopDayNumber(date: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    day: 'numeric',
+    timeZone: 'Asia/Dubai',
+  }).format(new Date(`${date}T12:00:00+04:00`));
+}

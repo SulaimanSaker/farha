@@ -34,7 +34,7 @@ Products and tags are linked many-to-many.
 | Payment | `POST /orders/:number/pay`, `POST /orders/:number/payment-check`, `POST /payments/webhook` |
 | Order tracking | `POST /orders/track` (order number and email), `GET /orders/latest` |
 | Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
-| Admin | `/admin/stats`, `/admin/products`, `/admin/orders` |
+| Admin | `/admin/stats`, `/admin/products` (with variants and stock), `/admin/orders` |
 
 ## Rules
 
@@ -56,7 +56,7 @@ Products and tags are linked many-to-many.
 2. Catalog API and shop pages in both languages
 3. Cart and guest checkout (built)
 4. Payment (Stripe test mode) and order tracking (built)
-5. Login and admin dashboard
+5. Login and admin dashboard (built)
 6. Tests, polish and deployment
 7. Farfoor
 

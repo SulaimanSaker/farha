@@ -218,3 +218,19 @@ All three recommendations were approved.
    plan. The other way is to leave it out.
 3. **Running low lists shown products only.** Recommended, because a product that is being
    prepared has stock 0 and would always be listed. The other way is to list every product.
+
+## Differences found while building
+
+- The remove command takes orders whose number starts `FR-S4MP1E` **and** whose email ends
+  `@example.invalid`, so that a real order whose random number happened to start the same
+  way is safe. Found by the AI review.
+- The bars have only the day of the month under them on a narrow screen, and the weekday too
+  from the `sm` width up. With seven names, Arabic labels ran into each other at 320px.
+  The table has no minimum width, so that the sales column is not cut off. Both were found by
+  looking at a screenshot, which the browser tests now guard.
+- Gifts running low show the variant's name always, not only for a product with several
+  variants.
+- Nothing refuses to run the sample command on the production database. The plan accepts
+  sample orders in a real shop, and the remove command takes them out again.
+- A body sent with `GET /admin/stats` cannot be tested, because a `GET` has none. The tests
+  check a wrong `lang` and extra query keys instead.

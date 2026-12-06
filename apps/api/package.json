@@ -13,6 +13,8 @@
     "db:revert": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js revert",
     "db:create-migration": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js create",
     "db:seed": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js seed",
+    "db:seed-orders": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js seed-orders",
+    "db:remove-sample-orders": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js remove-sample-orders",
     "admin:create": "nest build && node --env-file-if-exists=../../.env dist/database/cli.js create-admin",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",

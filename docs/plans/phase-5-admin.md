@@ -1,6 +1,6 @@
 # Plan: Phase 5, login and admin dashboard
 
-Status: Approved (2026-12-05)
+Status: Built (2026-12-06): steps 5A to 5C merged, 5D waiting for review
 
 ## Goal
 
@@ -114,8 +114,9 @@ Expired sessions are deleted by a task.
 | `GET /auth/me` | Who is logged in, and the role |
 | `GET /admin/orders`, `/admin/orders/:number` | The list and one order |
 | `POST /admin/orders/:number/advance`, `/cancel` | `ADMIN` only |
-| `GET /admin/products`, `/admin/products/:id` | The list and one product |
-| `POST`, `PATCH /admin/products`, `/admin/variants` | `ADMIN` only |
+| `GET /admin/products`, `/admin/products/:slug` | The list and one product |
+| `POST /admin/products`, `PATCH /admin/products/:slug`, `POST .../show` and `.../hide` | `ADMIN` only |
+| `POST /admin/products/:slug/variants`, `PATCH .../variants/:sku`, `POST .../variants/:sku/stock` | `ADMIN` only |
 | `GET /admin/stats` | The overview |
 
 ## Risks and security
@@ -164,13 +165,22 @@ At the end: update `CLAUDE.md`, `docs/architecture.md`, the backend plan and thi
 
 - [x] Approve this plan
 - [x] Answer the open questions
-- [ ] In 5A: create your admin account with the command, and keep the password to
+- [x] In 5A: create your admin account with the command, and keep the password to
       yourself
-- [ ] In 5B: a test payment to cancel, and the refund checked in your Stripe dashboard
-- [ ] Review Arabic text in each step
+- [x] In 5B: a test payment to cancel, and the refund checked in your Stripe dashboard
+- [x] Review Arabic text in each step
 
 ## Decided at approval
 
 - `DEMO` enters with a "Look around" button. There is no demo password.
 - An admin may cancel a placed or packed order. Money that came in is refunded in full.
 - The demo gets invented sample orders, written by a separate command.
+
+## Differences found while building
+
+- Products and variants are addressed by their slug and SKU, which never change, instead of
+  `:id` and `/admin/variants` (step 5C).
+- The overview counts an order on the day it was placed, because an order stores no time of
+  payment (step 5D). Sample orders come from two commands, `db:seed-orders` and
+  `db:remove-sample-orders`, and are made so that they are safe in a real database.
+- Each step's plan has its own list of differences.

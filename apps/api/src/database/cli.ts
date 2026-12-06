@@ -1,8 +1,9 @@
-// Database commands: node dist/database/cli.js <migrate | revert | create | seed | create-admin>
+// Database commands: node dist/database/cli.js <migrate | revert | create | seed | seed-orders | remove-sample-orders | create-admin>
 import { MikroORM } from '@mikro-orm/postgresql';
 import { createAdminCommand } from '../auth/create-admin-command.js';
 import { readEnv } from '../config/env.js';
 import { ormOptions } from './orm-options.js';
+import { removeSampleOrders, seedSampleOrders } from './seed/sample-orders.js';
 import { seedCatalog } from './seed/seed-catalog.js';
 
 const commands: Record<string, (orm: MikroORM) => Promise<string>> = {
@@ -22,6 +23,14 @@ const commands: Record<string, (orm: MikroORM) => Promise<string>> = {
   seed: async (orm) => {
     await seedCatalog(orm.em.fork());
     return 'Sample catalog written.';
+  },
+  'seed-orders': async (orm) => {
+    const count = await seedSampleOrders(orm.em.fork());
+    return `Wrote ${count} sample orders, in place of the earlier ones.`;
+  },
+  'remove-sample-orders': async (orm) => {
+    const count = await removeSampleOrders(orm.em.fork());
+    return `Removed ${count} sample orders.`;
   },
   'create-admin': createAdminCommand,
 };

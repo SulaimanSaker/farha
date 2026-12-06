@@ -98,6 +98,14 @@ const checkoutErrors = {
     'We could not confirm your order. Sending the form again will not make a second one, or change the first.',
 };
 
+// Why the dashboard was not opened, by the API's error codes.
+const loginErrors = {
+  LOGIN_FAILED: 'Wrong email or password.',
+  VALIDATION_FAILED: 'Enter your email and password.',
+  TOO_MANY_REQUESTS: 'Too many tries. Please wait a minute and try again.',
+  UNAVAILABLE: 'We could not log you in just now. Please try again.',
+};
+
 /** English text. It defines which entries every other language must provide. */
 export const en = {
   siteTitle: 'Farha: gifts that bring joy',
@@ -247,6 +255,29 @@ export const en = {
   paymentStates,
   trackPayHere:
     'To pay, open your gift box in the browser you ordered with and choose “View your last order”. This works until you add a new gift.',
+  adminTitle: 'Admin dashboard',
+  adminBrand: 'Farha {accent}',
+  adminBrandAccent: 'admin',
+  staffLoginTitle: 'Staff login',
+  staffEmailLabel: 'Email',
+  passwordLabel: 'Password',
+  logInButton: 'Log in',
+  loggingIn: 'Logging in…',
+  loginErrors,
+  lookAroundTitle: 'Just visiting?',
+  lookAroundText: 'See the dashboard without an account. Nothing can be changed.',
+  lookAround: 'Look around',
+  openingDashboard: 'Opening the dashboard…',
+  adminMenuLabel: 'Dashboard menu',
+  adminOverview: 'Overview',
+  adminViewStore: 'View store',
+  loggedInAs: 'Logged in as {email}',
+  demoRole: 'You are looking around. Nothing can be changed.',
+  logOut: 'Log out',
+  loggingOut: 'Logging out…',
+  logOutFailed: 'We could not log you out. Please try again.',
+  adminEmpty: 'There is nothing here yet.',
+  adminLoadError: "We couldn't load the dashboard.",
 };
 
 export type Dictionary = typeof en;

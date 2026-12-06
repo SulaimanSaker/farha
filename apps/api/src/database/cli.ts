@@ -1,5 +1,6 @@
-// Database commands: node dist/database/cli.js <migrate | revert | create | seed>
+// Database commands: node dist/database/cli.js <migrate | revert | create | seed | create-admin>
 import { MikroORM } from '@mikro-orm/postgresql';
+import { createAdminCommand } from '../auth/create-admin-command.js';
 import { readEnv } from '../config/env.js';
 import { ormOptions } from './orm-options.js';
 import { seedCatalog } from './seed/seed-catalog.js';
@@ -22,6 +23,7 @@ const commands: Record<string, (orm: MikroORM) => Promise<string>> = {
     await seedCatalog(orm.em.fork());
     return 'Sample catalog written.';
   },
+  'create-admin': createAdminCommand,
 };
 
 const name = process.argv[2] ?? '';

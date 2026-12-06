@@ -3,7 +3,8 @@
 Built so far: the web app skeleton in both languages, the catalog tables with sample
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
 and guest checkout, API and pages (phase 3), and payment and order tracking, API and pages
-(phase 4). The admin dashboard, Farfoor and production are planned, not built.
+(phase 4), and staff login with an empty dashboard (step 5A). The rest of the dashboard,
+Farfoor and production are planned, not built.
 
 ## Overview
 
@@ -123,9 +124,27 @@ Caddy
   checkout.session.completed,checkout.session.expired --forward-to
   localhost:3001/payments/webhook`.
 
+## Staff login API
+
+| Endpoint | Does |
+|---|---|
+| `POST /auth/login` | `email` and `password`; starts a session |
+| `POST /auth/demo` | Starts a `DEMO` session, with no password |
+| `POST /auth/logout` | Ends the session |
+| `GET /auth/me` | `role` (`ADMIN` or `DEMO`) and `email`, null for `DEMO` |
+
+- ADR 0015 holds the design. A new session's token comes back in the `x-staff-token`
+  header, which later requests send. The database keeps only its hash, for 8 hours.
+- One guard covers every route under `/admin`: no session is `NOT_LOGGED_IN`, and a
+  `DEMO` write is `READ_ONLY`. No such route exists yet.
+- At most 5 logins and 10 `DEMO` entries a minute per visitor.
+- A wrong email and a wrong password both answer `LOGIN_FAILED`.
+- `pnpm --filter @farha/api admin:create` makes an admin (12 to 128 characters). On a
+  server: `node dist/database/cli.js create-admin`, in a terminal.
+
 ## Tasks
 
-The API runs four tasks every minute, each safe to run twice at once:
+The API runs five tasks every minute, each safe to run twice at once:
 
 - Cancels placed, unpaid orders whose hold ran out, and returns their stock. The hold is
   35 minutes; with a payment page, until 5 minutes after the page closes, and Stripe is
@@ -133,6 +152,7 @@ The API runs four tasks every minute, each safe to run twice at once:
 - Sends refunds that are still due
 - Erases names, email, address and card messages from orders older than 30 days
 - Deletes expired gift boxes with their lines
+- Deletes expired staff sessions
 
 Unplanned errors are logged as their type, code and place in the code, never their
 message, which can quote a shopper's details. For the same reason the database does not
@@ -180,6 +200,16 @@ log failed statements or error details (`compose.yaml`).
 - An empty gift box, and checkout with an empty box, offer "View your last order" to a
   browser whose box became an order. This is the way back after a checkout that got no
   answer.
+
+## Dashboard pages
+
+- `/[lang]/admin/login` has the login form and "Look around"; `/[lang]/admin` is the
+  dashboard, empty so far. Both work without JavaScript, are never cached and ask search
+  engines not to list them. The shop's footer links to the dashboard.
+- The session's token is in the `farha_staff` cookie, which scripts cannot read.
+- Each dashboard page checks the session itself: a layout is not run again between pages.
+- The dashboard has a frame of its own. The shop's header and footer are in the
+  `(shop)` route group, which does not show in addresses.
 
 ## Home page
 

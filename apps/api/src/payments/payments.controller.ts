@@ -13,9 +13,9 @@ import { Throttle } from '@nestjs/throttler';
 import type { IncomingMessage } from 'node:http';
 import { CART_TOKEN_HEADER } from '../cart/cart-token.js';
 import { LangQuery } from '../catalog/dto/lang.query.js';
+import { NoBodyGuard } from '../common/no-body.guard.js';
 import { RateLimitGuard } from '../common/rate-limit.guard.js';
 import type { OrderViewResponse } from '../orders/dto/responses.js';
-import { NoBodyGuard } from './no-body.guard.js';
 import { PaymentsService } from './payments.service.js';
 
 // Fewer than other changes, because each of these asks Stripe.

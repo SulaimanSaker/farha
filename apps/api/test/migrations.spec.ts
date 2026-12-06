@@ -45,6 +45,8 @@ describe('migrations', () => {
       'product_image',
       'product_tags',
       'product_variant',
+      'staff_session',
+      'staff_user',
       'tag',
     ]);
     // True would mean an entity changed without a migration being added.

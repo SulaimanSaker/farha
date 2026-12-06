@@ -10,7 +10,9 @@ export async function createTemporaryDatabase() {
   const url = new URL(databaseUrl);
   url.pathname = `/${name}`;
 
-  const admin = await MikroORM.init(ormOptions(databaseUrl));
+  // Creating and dropping a database can take many seconds while other test files do the
+  // same, so these are not cut off like the application's queries.
+  const admin = await MikroORM.init(ormOptions(databaseUrl, { limitQueryTime: false }));
   await admin.em.getConnection().execute(`create database "${name}"`);
   const orm = await MikroORM.init(ormOptions(url.href, { useSnapshot: false }));
 

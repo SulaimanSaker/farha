@@ -3,7 +3,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OrderView } from '../../api/orders';
-import OrderPage from '../../app/[lang]/orders/[number]/page';
+import OrderPage from '../../app/[lang]/(shop)/orders/[number]/page';
 import { getDictionary } from '../../i18n/dictionaries';
 
 vi.mock('next/headers', () => ({

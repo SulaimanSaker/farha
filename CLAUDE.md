@@ -16,8 +16,9 @@ Phase 5 is complete (`docs/plans/phase-5-admin.md`): staff login and the admin d
 with the overview, orders, products and stock, and a read-only demo.
 Phase 6 is complete (`docs/plans/phase-6-polish.md`): accessibility checks, a title for each
 dashboard page and the README.
-Phase 7 is Farfoor, with no plan yet. Deployment comes last, as phase 8
-(`docs/plans/phase-8-deployment.md`, draft). Check the plan before writing code.
+Phase 7 is Farfoor (`docs/plans/phase-7-farfoor.md`, approved), not yet built; step 7A is
+next. Deployment comes last, as phase 8 (`docs/plans/phase-8-deployment.md`, draft). Check
+the plan before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack
@@ -61,7 +62,7 @@ Which to run when: `docs/workflow.md`.
 
 - Follow `docs/workflow.md`. Plan first, and wait for human approval before writing code.
 - Do not commit, push or merge unless asked. Only the human merges.
-- Do not design or build the Farfoor agent until the owner gives instructions for it.
+- Farfoor does only what `docs/plans/phase-7-farfoor.md` says. Ask before giving it more.
 - Money is AED, stored as whole fils in integers. Never use floating point for money.
 - The server calculates every price and total. Never trust a price from the client.
 - All user-facing text exists in English and Arabic.

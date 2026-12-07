@@ -1,6 +1,6 @@
 # Plan: Phase 5, login and admin dashboard
 
-Status: Built (2026-12-06): steps 5A to 5C merged, 5D waiting for review
+Status: Complete (2026-12-06): steps 5A to 5D built and merged
 
 ## Goal
 

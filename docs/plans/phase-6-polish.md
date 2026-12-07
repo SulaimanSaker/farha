@@ -1,6 +1,6 @@
 # Plan: Phase 6, tests and polish
 
-Status: Approved (2026-12-07)
+Status: Complete (2026-12-07): built and merged
 
 Done when: every page passes the accessibility checks in both languages, and the repository
 explains itself to a reader.
@@ -66,4 +66,4 @@ review.
   scripted browser, and some pages in Arabic were read as screenshots. Nobody has tried a
   screen reader.
 - Screenshots for the README are in `docs/screenshots/`.
-- Still to do: your read of the Arabic.
+- The owner has read the Arabic.

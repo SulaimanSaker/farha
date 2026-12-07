@@ -84,7 +84,11 @@ export function OrderList({
 
       {list.items.length === 0 ? (
         <p className="rounded-2xl bg-white p-6">
-          {query.status || query.search ? text.ordersNoMatch : text.ordersEmpty}
+          {list.total > 0
+            ? text.ordersPageEmpty
+            : query.status || query.search
+              ? text.ordersNoMatch
+              : text.ordersEmpty}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">

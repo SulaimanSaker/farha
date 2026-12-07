@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { pageTitle } from '../../../admin/page-title';
 import { loadForStaff } from '../../../admin/load';
 import { requireStaff } from '../../../admin/session';
 import { getAdminStats } from '../../../api/admin-stats';
@@ -7,6 +8,11 @@ import { Overview } from '../../../components/admin/overview/overview';
 import { LoadError } from '../../../components/load-error';
 import { hasLocale } from '../../../i18n/config';
 import { getDictionary } from '../../../i18n/dictionaries';
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/admin'>) {
+  const { lang } = await params;
+  return pageTitle(lang, (text) => text.adminOverview);
+}
 
 export default async function AdminOverviewPage({ params }: PageProps<'/[lang]/admin'>) {
   const { lang } = await params;

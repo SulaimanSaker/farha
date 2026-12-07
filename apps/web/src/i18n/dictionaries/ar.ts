@@ -289,6 +289,7 @@ export const ar: Dictionary = {
   },
   ordersEmpty: 'لا توجد طلبات بعد.',
   ordersNoMatch: 'لا توجد طلبات مطابقة.',
+  ordersPageEmpty: 'لا توجد طلبات في هذه الصفحة.',
   adminPaymentStates: {
     unpaid: 'غير مدفوع',
     paid: 'مدفوع',

@@ -14,9 +14,9 @@ Phase 4 is complete (`docs/plans/phase-4-payment-tracking.md`): payment with Str
 test mode, and order tracking.
 Phase 5 is complete (`docs/plans/phase-5-admin.md`): staff login and the admin dashboard,
 with the overview, orders, products and stock, and a read-only demo.
-Phase 6 (tests and polish, `docs/plans/phase-6-polish.md`) has an approved plan. Phase 7 is
-Farfoor. Deployment comes last, as phase 8 (`docs/plans/phase-8-deployment.md`, draft).
-Check the plan before writing code.
+Phase 6 (tests and polish, `docs/plans/phase-6-polish.md`) is built and waits for the
+human's review and read of the Arabic. Phase 7 is Farfoor. Deployment comes last, as phase 8
+(`docs/plans/phase-8-deployment.md`, draft). Check the plan before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack

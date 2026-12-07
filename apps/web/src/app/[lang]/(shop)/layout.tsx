@@ -23,7 +23,12 @@ export default async function ShopLayout({ children, params }: LayoutProps<'/[la
       <footer className="bg-plum text-cream px-6 py-8 text-center">
         <p className="flex flex-wrap justify-center gap-x-6">
           {links.map(({ href, label }) => (
-            <Link key={href} href={href} className="inline-flex min-h-11 items-center underline">
+            // The grape focus ring is faint on plum.
+            <Link
+              key={href}
+              href={href}
+              className="focus-visible:outline-sunny inline-flex min-h-11 items-center underline"
+            >
               <LinkPending>{label}</LinkPending>
             </Link>
           ))}

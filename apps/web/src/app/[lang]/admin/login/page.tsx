@@ -1,9 +1,15 @@
 import { notFound, redirect } from 'next/navigation';
+import { pageTitle } from '../../../../admin/page-title';
 import { currentStaff } from '../../../../admin/session';
 import { LoginForms } from '../../../../components/admin/login-forms';
 import { LanguageSwitch } from '../../../../components/language-switch';
 import { hasLocale, otherLocale } from '../../../../i18n/config';
 import { getDictionary } from '../../../../i18n/dictionaries';
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/admin/login'>) {
+  const { lang } = await params;
+  return pageTitle(lang, (text) => text.staffLoginTitle);
+}
 
 export default async function LoginPage({ params }: PageProps<'/[lang]/admin/login'>) {
   const { lang } = await params;

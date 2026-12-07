@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { pageTitle } from '../../../../admin/page-title';
 import { loadForStaff } from '../../../../admin/load';
 import { parseOrdersQuery } from '../../../../admin/orders-query';
 import { requireStaff } from '../../../../admin/session';
@@ -8,6 +9,11 @@ import { OrderList } from '../../../../components/admin/orders/order-list';
 import { LoadError } from '../../../../components/load-error';
 import { hasLocale } from '../../../../i18n/config';
 import { getDictionary } from '../../../../i18n/dictionaries';
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/admin/orders'>) {
+  const { lang } = await params;
+  return pageTitle(lang, (text) => text.adminOrders);
+}
 
 export default async function AdminOrdersPage({
   params,

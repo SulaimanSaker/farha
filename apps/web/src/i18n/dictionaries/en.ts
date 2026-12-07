@@ -300,6 +300,7 @@ export const en = {
   ordersCount: { one: '{count} order', other: '{count} orders' } as PluralForms,
   ordersEmpty: 'There are no orders yet.',
   ordersNoMatch: 'No orders match.',
+  ordersPageEmpty: 'There are no orders on this page.',
   adminPaymentStates: {
     unpaid: 'Not paid',
     paid: 'Paid',

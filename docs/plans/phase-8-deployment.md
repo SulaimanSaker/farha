@@ -6,7 +6,7 @@ Before approval, update this plan for what Farfoor adds (secrets, settings, runn
 public limits) and check the region and prices again. Earlier plans that say "phase 6" about
 deployment mean this plan.
 
-Done when: the shop is online over HTTPS at your domain, a push you approve deploys it, a
+Done when: the shop is online over HTTPS at your domain, a push you approve deploys it,
 and a backup has been restored once.
 
 ## Goal

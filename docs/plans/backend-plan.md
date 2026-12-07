@@ -57,15 +57,16 @@ Products and tags are linked many-to-many.
 3. Cart and guest checkout (built)
 4. Payment (Stripe test mode) and order tracking (built)
 5. Login and admin dashboard (built)
-6. Tests, polish and deployment
+6. Tests and polish
 7. Farfoor
+8. Deployment
 
 ## Open questions
 
 | Question | Needed by |
 |---|---|
-| AWS region | Phase 6 |
-| How long are database backups kept? | Phase 6 |
+| AWS region | Phase 8 |
+| How long are database backups kept? | Phase 8 |
 
 Answered by the phase 3 plan: the stock hold lasts 35 minutes, and seeding leaves stock
 alone once there are orders. Names, emails, addresses and card messages of orders are

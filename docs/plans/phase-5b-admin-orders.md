@@ -1,6 +1,6 @@
 # Plan: Step 5B, orders in the dashboard
 
-Status: Approved (2026-12-06)
+Status: Complete (2026-12-06): built and merged
 
 Part of [phase 5](phase-5-admin.md). Branch: `feat/admin-orders`. Done when: you can
 deliver one order and cancel another.

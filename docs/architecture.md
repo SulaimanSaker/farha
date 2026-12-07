@@ -3,8 +3,8 @@
 Built so far: the web app skeleton in both languages, the catalog tables with sample
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
 and guest checkout, API and pages (phase 3), and payment and order tracking, API and pages
-(phase 4), and staff login with the order pages of the dashboard (steps 5A and 5B). The
-products and overview pages, Farfoor and production are planned, not built.
+(phase 4), and staff login and the admin dashboard with its overview, order and product
+pages (phase 5). Farfoor and production are planned, not built.
 
 ## Overview
 
@@ -282,9 +282,8 @@ log failed statements or error details (`compose.yaml`).
 
 ## Dashboard pages
 
-- `/[lang]/admin/login` has the login form and "Look around"; `/[lang]/admin` is the
-  dashboard, empty so far. `/[lang]/admin/orders` lists orders, with a filter and a search
-  in the address, and `/[lang]/admin/orders/[number]` shows one, with the next step and a
+- `/[lang]/admin/login` has the login form and "Look around". `/[lang]/admin/orders` lists
+  orders, with a filter and a search in the address, and `/[lang]/admin/orders/[number]` shows one, with the next step and a
   cancel block that has to be opened first. `/[lang]/admin/products` lists products, with a
   filter and a search in the address; `/products/new` adds one; `/products/[slug]` has a form
   for the details, one to show or hide, and for each variant a form for its names and color

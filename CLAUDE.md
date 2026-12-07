@@ -12,13 +12,9 @@ Phase 3 is complete (`docs/plans/phase-3-cart-checkout.md`): gift box, guest che
 with a stock hold, and the order page.
 Phase 4 is complete (`docs/plans/phase-4-payment-tracking.md`): payment with Stripe in
 test mode, and order tracking.
-Phase 5, login and the admin dashboard (`docs/plans/phase-5-admin.md`), is being built.
-Step 5A (accounts, sessions, roles, login and an empty dashboard) is built. Step 5B
-(orders: list, details, next step, cancel with refund, masking for `DEMO`;
-`docs/plans/phase-5b-admin-orders.md`) is built. Step 5C (products: list, add, change, show
-and hide, stock; `docs/plans/phase-5c-admin-products.md`) is built. Step 5D (the overview: figures, daily sales, best sellers, gifts running low,
-sample orders; `docs/plans/phase-5d-admin-overview.md`) is built, so phase 5 is built and
-waits for its review. Check the plan before writing code.
+Phase 5 is complete (`docs/plans/phase-5-admin.md`): staff login and the admin dashboard,
+with the overview, orders, products and stock, and a read-only demo.
+Phase 6 (tests, polish and deployment) has no plan yet. Check the plan before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
 ## Stack

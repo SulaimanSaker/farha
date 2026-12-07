@@ -1,6 +1,6 @@
 # Plan: Step 5D, the overview in the dashboard
 
-Status: Approved (2026-12-06)
+Status: Complete (2026-12-06): built and merged
 
 Part of [phase 5](phase-5-admin.md). Branch: `feat/admin-overview`. Done when: the
 overview matches the orders. This is the last step of phase 5.

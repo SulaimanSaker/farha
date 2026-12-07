@@ -57,7 +57,7 @@ Products and tags are linked many-to-many.
 3. Cart and guest checkout (built)
 4. Payment (Stripe test mode) and order tracking (built)
 5. Login and admin dashboard (built)
-6. Tests and polish
+6. Tests and polish (built)
 7. Farfoor
 8. Deployment
 

@@ -1,12 +1,29 @@
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { pageTitle } from '../../../../../admin/page-title';
 import { loadForStaff } from '../../../../../admin/load';
 import { requireStaff } from '../../../../../admin/session';
 import { getAdminOrder } from '../../../../../api/admin-orders';
 import { AdminShell } from '../../../../../components/admin/admin-shell';
 import { OrderDetail } from '../../../../../components/admin/orders/order-detail';
 import { LoadError } from '../../../../../components/load-error';
-import { hasLocale } from '../../../../../i18n/config';
+import { hasLocale, type Locale } from '../../../../../i18n/config';
 import { getDictionary } from '../../../../../i18n/dictionaries';
+
+/** Asked once per request, for both the page and its title. */
+const loadOrder = cache((lang: Locale, number: string) =>
+  loadForStaff(lang, (token) => getAdminOrder(token, number, lang)),
+);
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/admin/orders/[number]'>) {
+  const { lang, number } = await params;
+  if (!hasLocale(lang)) return {};
+  const answer = await loadOrder(lang, number);
+  return pageTitle(lang, (text) => {
+    if (!answer) return text.adminOrders;
+    return answer.kind === 'ok' ? answer.value.number : text.orderNotFoundTitle;
+  });
+}
 
 export default async function AdminOrderPage({
   params,
@@ -15,7 +32,7 @@ export default async function AdminOrderPage({
   if (!hasLocale(lang)) notFound();
   const text = getDictionary(lang);
   const staff = await requireStaff(lang);
-  const answer = staff && (await loadForStaff(lang, (token) => getAdminOrder(token, number, lang)));
+  const answer = staff && (await loadOrder(lang, number));
 
   if (!staff || answer === null) {
     return (

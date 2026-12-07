@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { pageTitle } from '../../../../../admin/page-title';
 import { requireStaff } from '../../../../../admin/session';
 import { AdminShell } from '../../../../../components/admin/admin-shell';
 import { CreateProductForm } from '../../../../../components/admin/products/create-product-form';
@@ -6,6 +7,11 @@ import { LoadError } from '../../../../../components/load-error';
 import { getTags } from '../../../../../api/catalog';
 import { hasLocale } from '../../../../../i18n/config';
 import { getDictionary } from '../../../../../i18n/dictionaries';
+
+export async function generateMetadata({ params }: PageProps<'/[lang]/admin/products/new'>) {
+  const { lang } = await params;
+  return pageTitle(lang, (text) => text.addProductTitle);
+}
 
 export default async function NewProductPage({ params }: PageProps<'/[lang]/admin/products/new'>) {
   const { lang } = await params;

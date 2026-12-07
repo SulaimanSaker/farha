@@ -257,6 +257,19 @@ describe('the order list', () => {
     );
   });
 
+  it.each(['en', 'ar'] as const)('says a page past the last one has no orders, in %s', (locale) => {
+    const text = getDictionary(locale);
+
+    // With and without a search: either way there are orders, just not on this page.
+    for (const search of ['', 'FR-']) {
+      const html = listing({ items: [], total: 45, page: 9 }, { search, page: 9 }, locale);
+
+      expect(html).toContain(text.ordersPageEmpty);
+      expect(html).not.toContain(text.ordersEmpty);
+      expect(html).not.toContain(text.ordersNoMatch);
+    }
+  });
+
   it('is in Arabic, with Arabic words for filters and counts', () => {
     const html = listing({}, { search: '', page: 2 }, 'ar');
     const text = getDictionary('ar');

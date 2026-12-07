@@ -50,3 +50,20 @@ review.
 ## Decided
 
 - Add `@axe-core/playwright`, to run automated accessibility checks in the browser tests
+
+## As built
+
+- Titles: only the dashboard needed work. Its pages now each have their own.
+- Descriptions: not changed. The home, shop and product pages have fitting ones in both
+  languages. Tracking and the pages kept out of search engines use the shop's general one.
+- Accessibility: two faults found and fixed, the dashboard sidebar outside any landmark and
+  a faint focus ring on the shop's footer. No skip link was added: four tab stops come
+  before the main content.
+- The checks cover each page's usual state and some others (refused forms, nothing found),
+  with the dashboard both as an admin and as the demo. Loading and server error screens are
+  not among them.
+- By hand: focus rings, tab order, touch sizes and width at 320px were measured in a
+  scripted browser, and some pages in Arabic were read as screenshots. Nobody has tried a
+  screen reader.
+- Screenshots for the README are in `docs/screenshots/`.
+- Still to do: your read of the Arabic.

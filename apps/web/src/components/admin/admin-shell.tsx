@@ -42,30 +42,32 @@ export function AdminShell({
 
   return (
     <div className="bg-mist flex grow flex-col md:flex-row">
-      <div className="bg-plum text-cream flex flex-col gap-2 px-4 py-6 md:w-60 md:shrink-0">
+      {/* All of the sidebar, so that nothing in it is outside a landmark. */}
+      <nav
+        aria-label={text.adminMenuLabel}
+        className="bg-plum text-cream flex flex-col gap-2 px-4 py-6 md:w-60 md:shrink-0"
+      >
         <p className="font-display px-4 pb-3 text-2xl font-extrabold">
           {brand}
           <span className="text-sunny">{text.adminBrandAccent}</span>
         </p>
-        <nav aria-label={text.adminMenuLabel}>
-          <ul>
-            {MENU.map(({ page, path, label }) => (
-              <li key={page}>
-                <Link
-                  href={`/${locale}/admin${path}`}
-                  aria-current={page === current ? 'page' : undefined}
-                  className={`${SIDE_LINK} ${page === current ? 'bg-sunny text-plum' : ''}`}
-                >
-                  <LinkPending>{text[label]}</LinkPending>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <ul>
+          {MENU.map(({ page, path, label }) => (
+            <li key={page}>
+              <Link
+                href={`/${locale}/admin${path}`}
+                aria-current={page === current ? 'page' : undefined}
+                className={`${SIDE_LINK} ${page === current ? 'bg-sunny text-plum' : ''}`}
+              >
+                <LinkPending>{text[label]}</LinkPending>
+              </Link>
+            </li>
+          ))}
+        </ul>
         <a href={`/${locale}`} className={`${SIDE_LINK} underline`}>
           {text.adminViewStore}
         </a>
-      </div>
+      </nav>
 
       <main className="flex min-w-0 grow flex-col gap-6 p-4 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-3">

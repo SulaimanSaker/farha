@@ -186,23 +186,29 @@ describe('logging in', () => {
   });
 
   // Without a hash to compare, an unknown email would be refused many times faster.
-  it('takes as long for an unknown email as for a wrong password', async () => {
-    const timed = async (email: string) => {
-      const times: number[] = [];
-      for (let attempt = 0; attempt < 5; attempt += 1) {
-        const start = performance.now();
-        await login(email, 'not the password at all');
-        times.push(performance.now() - start);
-      }
-      return times.sort((a, b) => a - b)[2] as number;
-    };
+  // Ten logins, each hashing a password: under the whole suite that took over the usual 5
+  // seconds.
+  it(
+    'takes as long for an unknown email as for a wrong password',
+    { timeout: 30_000 },
+    async () => {
+      const timed = async (email: string) => {
+        const times: number[] = [];
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          const start = performance.now();
+          await login(email, 'not the password at all');
+          times.push(performance.now() - start);
+        }
+        return times.sort((a, b) => a - b)[2] as number;
+      };
 
-    const known = await timed(EMAIL);
-    const unknown = await timed('nobody@example.com');
+      const known = await timed(EMAIL);
+      const unknown = await timed('nobody@example.com');
 
-    expect(unknown).toBeGreaterThan(known / 2);
-    expect(unknown).toBeLessThan(known * 2);
-  });
+      expect(unknown).toBeGreaterThan(known / 2);
+      expect(unknown).toBeLessThan(known * 2);
+    },
+  );
 
   it.each([
     ['nothing', {}],

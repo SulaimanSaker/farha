@@ -11,6 +11,7 @@ import {
   ProductVariant,
   Tag,
 } from '../catalog/entities/index.js';
+import { FarfoorUsage } from '../farfoor/entities/index.js';
 import { Order, OrderItem } from '../orders/entities/index.js';
 import { Payment } from '../payments/entities/index.js';
 import { migrationsList } from './migrations/index.js';
@@ -36,6 +37,7 @@ export function ormOptions(
     entities: [
       Cart,
       CartItem,
+      FarfoorUsage,
       GiftWrap,
       Order,
       OrderItem,

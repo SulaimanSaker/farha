@@ -21,6 +21,7 @@ PostgreSQL.
 | `OrderItem` | Copy of the name and price at purchase time |
 | `Payment` | Order, Stripe session and payment ids, amount, state |
 | `User` | Staff only, role `ADMIN` or `DEMO` |
+| `FarfoorUsage` | How many messages Farfoor got each day |
 
 Products and tags are linked many-to-many.
 
@@ -35,6 +36,7 @@ Products and tags are linked many-to-many.
 | Order tracking | `POST /orders/track` (order number and email), `GET /orders/latest` |
 | Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | Admin | `/admin/stats`, `/admin/products` (with variants and stock), `/admin/orders` |
+| Farfoor | `POST /farfoor/messages` |
 
 ## Rules
 

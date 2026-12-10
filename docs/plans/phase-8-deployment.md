@@ -3,7 +3,9 @@
 Status: Draft, on hold until Farfoor (phase 7) is built (2026-12-07)
 
 Before approval, update this plan for what Farfoor adds (secrets, settings, running cost,
-public limits) and check the region and prices again. Earlier plans that say "phase 6" about
+public limits) and check the region and prices again. From phase 7 so far: the secret
+`OPENAI_API_KEY`, the setting `FARFOOR_DAILY_LIMIT`, a running cost on OpenAI estimated in
+`phase-7-farfoor.md`, and visitor limits that need the proxy settings. Earlier plans that say "phase 6" about
 deployment mean this plan.
 
 Done when: the shop is online over HTTPS at your domain, a push you approve deploys it,

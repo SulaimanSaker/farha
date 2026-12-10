@@ -7,6 +7,14 @@ export interface Env {
   trustedProxies: string[];
   /** Absent without Stripe keys: the shop runs, and orders cannot be paid. */
   stripe?: StripeSettings;
+  /** Absent without an OpenAI key: the shop runs, and Farfoor does not answer. */
+  farfoor?: FarfoorSettings;
+}
+
+export interface FarfoorSettings {
+  apiKey: string;
+  /** Messages a day for the whole shop. */
+  dailyLimit: number;
 }
 
 export interface StripeSettings {
@@ -26,6 +34,8 @@ const DEFAULT_WEB_URL = 'http://localhost:3000';
 // Only test keys, so that no real money can ever move.
 const TEST_SECRET_KEY = /^(sk|rk)_test_\w+$/;
 const WEBHOOK_SECRET = /^whsec_\S+$/;
+const DEFAULT_FARFOOR_DAILY_LIMIT = 300;
+const MAX_FARFOOR_DAILY_LIMIT = 100_000;
 // Names Express understands for groups of private addresses.
 const ADDRESS_GROUPS = new Set(['loopback', 'linklocal', 'uniquelocal']);
 
@@ -60,11 +70,33 @@ export function readEnv(source: NodeJS.ProcessEnv): Env {
   }
 
   const stripe = readStripe(source, problems);
+  const farfoor = readFarfoor(source, problems);
 
   if (problems.length > 0) {
     throw new Error(`Invalid configuration (see .env.example): ${problems.join('; ')}`);
   }
-  return { databaseUrl, host, port, trustedProxies, ...(stripe && { stripe }) };
+  return {
+    databaseUrl,
+    host,
+    port,
+    trustedProxies,
+    ...(stripe && { stripe }),
+    ...(farfoor && { farfoor }),
+  };
+}
+
+function readFarfoor(source: NodeJS.ProcessEnv, problems: string[]): FarfoorSettings | undefined {
+  const apiKey = source['OPENAI_API_KEY'] ?? '';
+  const dailyLimit = Number(source['FARFOOR_DAILY_LIMIT'] || DEFAULT_FARFOOR_DAILY_LIMIT);
+  if (!Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > MAX_FARFOOR_DAILY_LIMIT) {
+    problems.push(
+      `FARFOOR_DAILY_LIMIT must be a whole number from 1 to ${MAX_FARFOOR_DAILY_LIMIT}`,
+    );
+  }
+  if (!apiKey) return undefined;
+
+  if (/\s/.test(apiKey)) problems.push('OPENAI_API_KEY must not hold spaces');
+  return { apiKey, dailyLimit };
 }
 
 /** Both keys or neither. */

@@ -10,6 +10,10 @@ import { UnexpectedErrorFilter } from './common/unexpected-error.filter.js';
 import { validationPipe } from './common/validation.pipe.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import type { ChatModel } from './farfoor/chat-model.js';
+import { ANSWER_TIMEOUT_MS } from './farfoor/farfoor-limits.js';
+import { FarfoorModule } from './farfoor/farfoor.module.js';
+import { OpenAiChatModel } from './farfoor/openai-chat-model.js';
 import { HealthController } from './health/health.controller.js';
 import { HealthService } from './health/health.service.js';
 import { OrdersModule } from './orders/orders.module.js';
@@ -21,15 +25,29 @@ import { TasksModule } from './tasks/tasks.module.js';
 // Applies only to routes guarded by RateLimitGuard: per visitor and per route.
 const RATE_LIMIT = { ttl: 60_000, limit: 60 };
 
+/** What tests put in place of outside services. */
+export interface StandIns {
+  gateway?: PaymentGateway;
+  chatModel?: ChatModel;
+  chatTimeoutMs?: number;
+}
+
 @Module({})
 export class AppModule {
-  /** Tests pass `gateway` to stand in for Stripe. */
-  static register(env: Env, gateway?: PaymentGateway): DynamicModule {
+  static register(env: Env, standIns: StandIns = {}): DynamicModule {
+    const { gateway, chatModel, chatTimeoutMs = ANSWER_TIMEOUT_MS } = standIns;
     const payments = env.stripe
       ? {
           gateway: gateway ?? new StripeGateway(env.stripe.secretKey),
           webhookSecret: env.stripe.webhookSecret,
           webUrl: env.stripe.webUrl,
+        }
+      : null;
+    const farfoor = env.farfoor
+      ? {
+          model: chatModel ?? new OpenAiChatModel(env.farfoor.apiKey),
+          dailyLimit: env.farfoor.dailyLimit,
+          timeoutMs: chatTimeoutMs,
         }
       : null;
     return {
@@ -43,6 +61,7 @@ export class AppModule {
         CartModule,
         CatalogModule,
         CheckoutModule,
+        FarfoorModule.register(farfoor),
         OrdersModule,
         TasksModule,
       ],

@@ -45,6 +45,8 @@ process.env.DATABASE_URL = url.href;
 // the stand-in takes the place of everything that would use them.
 process.env.STRIPE_SECRET_KEY = 'sk_test_standin';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_browser_tests';
+// Nor OpenAI, whatever key .env holds.
+delete process.env.OPENAI_API_KEY;
 const env = readEnv(process.env);
-const app = await createApp(env, {}, await startStripeStandIn(3104));
+const app = await createApp(env, {}, { gateway: await startStripeStandIn(3104) });
 await app.listen(env.port, env.host);

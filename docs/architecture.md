@@ -4,8 +4,8 @@ Built so far: the web app skeleton in both languages, the catalog tables with sa
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
 and guest checkout, API and pages (phase 3), and payment and order tracking, API and pages
 (phase 4), and staff login and the admin dashboard with its overview, order and product
-pages (phase 5), and the API of Farfoor (phase 7A). Farfoor's pages and card messages, and
-production, are planned, not built.
+pages (phase 5), and Farfoor's API and chat page (phase 7A and 7B). Farfoor's card messages,
+and production, are planned, not built.
 
 ## Overview
 
@@ -334,10 +334,32 @@ log failed statements or error details (`compose.yaml`).
 - The dashboard has a frame of its own. The shop's header and footer are in the
   `(shop)` route group, which does not show in addresses.
 
+## Farfoor page
+
+- `/[lang]/farfoor`, linked from the header and from a band at the end of the home page.
+  The form is a server action, so it works without JavaScript and nothing typed is ever in
+  an address.
+- The form carries the whole conversation in a hidden field, and nothing else keeps it:
+  reloading or changing the language starts again. The web server reads it back as anything
+  at all, and starts again from one it cannot read. Faking it changes only the faker's own
+  page, and the API checks the turns it is sent anyway.
+- The first message can start with quick choices: who, from the recipient tags; occasion;
+  and a budget of up to AED 50, 100 or 200. They become words of the message, in the page's
+  language. Without the tags, only the budget is offered.
+- The API is sent the last 6 turns. The page holds at most 10 messages from the shopper,
+  then offers only "Start over".
+- Replies are plain text. Gift cards are the shop's own, and a picture is shown only from
+  the shop's own `/images/` path.
+- The web server waits up to 30 seconds, longer than the API gives OpenAI.
+- A notice says the answers come from AI, can be wrong and are sent to OpenAI, and asks for
+  no real names or details. A new answer is read out to screen readers.
+- The browser tests' API answers with a stand-in for OpenAI (`apps/api/test/e2e-chat-model.mjs`),
+  given a made-up key.
+
 ## Home page
 
 - Who the gift is for, occasions, the four newest gifts and moods, each a link into the
-  shop or to a product.
+  shop or to a product, and the way to Farfoor.
 - Unplanned failures show the translated `error.tsx`; unknown addresses the 404 page.
 
 ## Shop page

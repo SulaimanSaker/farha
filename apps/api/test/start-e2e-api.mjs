@@ -10,6 +10,7 @@ import { readEnv } from '../dist/config/env.js';
 import { createApp } from '../dist/create-app.js';
 import { ormOptions } from '../dist/database/orm-options.js';
 import { seedCatalog } from '../dist/database/seed/seed-catalog.js';
+import { e2eChatModel } from './e2e-chat-model.mjs';
 import { startStripeStandIn } from './e2e-stripe.mjs';
 
 const url = new URL(process.env.DATABASE_URL ?? '');
@@ -45,8 +46,16 @@ process.env.DATABASE_URL = url.href;
 // the stand-in takes the place of everything that would use them.
 process.env.STRIPE_SECRET_KEY = 'sk_test_standin';
 process.env.STRIPE_WEBHOOK_SECRET = 'whsec_browser_tests';
-// Nor OpenAI, whatever key .env holds.
-delete process.env.OPENAI_API_KEY;
+// Nor OpenAI, whatever key .env holds: this key is made up too, and the stand-in answers
+// in its place.
+process.env.OPENAI_API_KEY = 'sk-standin';
 const env = readEnv(process.env);
-const app = await createApp(env, {}, { gateway: await startStripeStandIn(3104) });
+const app = await createApp(
+  env,
+  {},
+  {
+    gateway: await startStripeStandIn(3104),
+    chatModel: e2eChatModel,
+  },
+);
 await app.listen(env.port, env.host);

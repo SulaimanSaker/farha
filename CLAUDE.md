@@ -16,8 +16,9 @@ Phase 5 is complete (`docs/plans/phase-5-admin.md`): staff login and the admin d
 with the overview, orders, products and stock, and a read-only demo.
 Phase 6 is complete (`docs/plans/phase-6-polish.md`): accessibility checks, a title for each
 dashboard page and the README.
-Phase 7 is Farfoor (`docs/plans/phase-7-farfoor.md`, approved). Step 7A, the API, is built
-and waiting for review; it has been evaluated against the real model. Deployment comes last, as phase 8 (`docs/plans/phase-8-deployment.md`, draft). Check
+Phase 7 is Farfoor (`docs/plans/phase-7-farfoor.md`, approved). Step 7A, the API, is done.
+Step 7B, the chat page, is built and waiting for review. Deployment comes last, as phase 8
+(`docs/plans/phase-8-deployment.md`, draft). Check
 the plan before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 

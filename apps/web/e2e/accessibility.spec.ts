@@ -109,6 +109,19 @@ for (const lang of ['en', 'ar'] as const) {
     await check(page, titled(text.trackTitle));
   });
 
+  test(`Farfoor's page passes the checks in /${lang}`, { tag: '@phone' }, async ({ page }) => {
+    await open(page, '/farfoor', titled(text.farfoorTitle));
+    await ready(page);
+    // With the message refused, then with an answer and its gifts.
+    await main(page).getByRole('button', { name: text.farfoorSend }).click();
+    await expect(fieldError(page, 'message')).toBeVisible();
+    await check(page, titled(text.farfoorTitle));
+    await field(page, 'message').fill('A gift');
+    await main(page).getByRole('button', { name: text.farfoorSend }).click();
+    await expect(main(page).getByRole('list', { name: text.farfoorGifts })).toBeVisible();
+    await check(page, titled(text.farfoorTitle));
+  });
+
   // The demo's pages are not the admin's: text in place of forms, and details hidden.
   for (const [who, enter] of [
     ['an admin', logInAsAdmin],

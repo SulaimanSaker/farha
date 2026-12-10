@@ -106,6 +106,25 @@ const loginErrors = {
   UNAVAILABLE: 'We could not log you in just now. Please try again.',
 };
 
+// Why Farfoor did not answer, by the API's error codes.
+const farfoorErrors = {
+  FARFOOR_UNAVAILABLE:
+    "Farfoor can't answer just now. Please try again later, or browse the gifts yourself.",
+  FARFOOR_DAILY_LIMIT: 'Farfoor has answered all it can for today. Please come back tomorrow.',
+  FARFOOR_CANNOT_HELP: 'Farfoor can only help with gifts. Please ask another way.',
+  TOO_MANY_REQUESTS: 'You have sent many messages. Please wait a while and try again.',
+  UNAVAILABLE:
+    "Farfoor can't answer just now. Please try again later, or browse the gifts yourself.",
+};
+
+// Shown next to the message field when nothing was sent.
+const farfoorFieldErrors = {
+  EMPTY: 'Write a message for Farfoor.',
+  EMPTY_START: 'Make a choice, or write a message.',
+  TOO_LONG: 'Your message is too long. Please shorten it.',
+  TOO_LONG_START: 'With your choices, this is too long. Please shorten your message.',
+};
+
 /** English text. It defines which entries every other language must provide. */
 export const en = {
   siteTitle: 'Farha: gifts that bring joy',
@@ -480,6 +499,40 @@ export const en = {
     other: '{count} orders need a person.',
   } as PluralForms,
   needsPersonLink: 'Look at them',
+
+  navFarfoor: 'Ask Farfoor',
+  farfoorBandTitle: 'Stuck? Farfoor has ideas.',
+  farfoorBandText:
+    'Tell Farfoor who the gift is for, the occasion and your budget, and get up to three ideas from the shop.',
+  farfoorBandLink: 'Chat with Farfoor',
+  farfoorTitle: 'Ask Farfoor',
+  farfoorIntro:
+    "Hi, I'm Farfoor! Tell me who the gift is for, and I'll suggest up to three gifts from the shop.",
+  farfoorNotice:
+    "Farfoor's answers come from AI and can be wrong. What you write is sent to OpenAI, so please don't write real names or personal details.",
+  farfoorConversation: 'Conversation',
+  farfoorYou: 'You:',
+  farfoorSaid: 'Farfoor:',
+  farfoorGifts: 'Gifts Farfoor suggests',
+  farfoorChoices: 'Quick choices',
+  farfoorWho: 'Who is it for?',
+  farfoorAnyone: 'Anyone',
+  farfoorOccasion: 'What is the occasion?',
+  farfoorAnyOccasion: 'Any occasion',
+  farfoorBudget: 'Budget',
+  farfoorAnyBudget: 'Any budget',
+  farfoorUpTo: 'Up to {price}',
+  farfoorQuestionFor: 'For: {value}',
+  farfoorQuestionOccasion: 'Occasion: {value}',
+  farfoorQuestionBudget: 'Budget: up to {price}',
+  farfoorMessageLabel: 'Your message',
+  farfoorSend: 'Send',
+  farfoorSending: 'Sending…',
+  farfoorThinking: 'Farfoor is thinking…',
+  farfoorStartOver: 'Start over',
+  farfoorFull: 'This chat is full. Start over to keep looking.',
+  farfoorFieldErrors,
+  farfoorErrors,
 };
 
 export type Dictionary = typeof en;

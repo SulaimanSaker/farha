@@ -253,6 +253,17 @@ describe('built web app', () => {
     expect(html).toContain('We couldn&#x27;t load the gifts.');
   });
 
+  it('keeps Farfoor’s page usable when the quick choices cannot be loaded', async () => {
+    const response = await get('/en/farfoor');
+    const html = await response.text();
+
+    expect(response.status).toBe(200);
+    expect(html).toContain('<title>Ask Farfoor · Farha</title>');
+    expect(html).toContain('name="message"');
+    expect(html).toContain('name="budget"');
+    expect(html).not.toContain('name="recipient"');
+  });
+
   it('says the shelves are empty, with no empty sections', async () => {
     apiState = 'empty';
     try {

@@ -4,8 +4,8 @@ Built so far: the web app skeleton in both languages, the catalog tables with sa
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
 and guest checkout, API and pages (phase 3), and payment and order tracking, API and pages
 (phase 4), and staff login and the admin dashboard with its overview, order and product
-pages (phase 5), and Farfoor's API and chat page (phase 7A and 7B). Farfoor's card messages,
-and production, are planned, not built.
+pages (phase 5), and Farfoor's API, chat page and card messages (phase 7). Production is
+planned, not built.
 
 ## Overview
 
@@ -228,13 +228,22 @@ Caddy
 | Endpoint | Does |
 |---|---|
 | `POST /farfoor/messages` `{ turns }` | A reply and up to 3 gifts, in `lang` |
+| `POST /farfoor/card-message` `{ product, recipient?, occasion? }` | A card message for the gift, in `lang` |
 
 - ADR 0016 holds the design. `turns` is the conversation, oldest first: at most 6, each
   `{ from: 'shopper' | 'farfoor', text }`, ending with the shopper's. A shopper's text is
   at most 300 characters and Farfoor's 600. The reply is one line of at most 600.
 - Every turn is moderated, then `gpt-6-luna` may search the catalog twice. Only gifts that
   a search returned are shown, as the catalog's list shows them.
+- A card message is asked for with slugs only: the gift, which must be shown, and its
+  optional recipient and occasion tags. The model gets the gift's name, a short description
+  and the tag names, and no tool. Nothing a visitor typed is sent, so nothing is moderated.
+  The message must be one line of at most 120 characters, as the gift box keeps it: else it
+  is asked for once more, then the answer is `FARFOOR_UNAVAILABLE`. An unknown gift is
+  `PRODUCT_NOT_FOUND`. The gift and the tags are checked before the shop's daily total is
+  counted; the visitor's limits count every request, as for the chat. ADR 0017.
 - No conversation is stored or logged. `farfoor_usage` holds one count a day.
+- A card message counts as a message in every limit below.
 - At most 10 messages a minute and 30 in any 24 hours per visitor, counted in memory. A
   visitor who tries a 31st waits 24 hours from that try.
 - At most `FARFOOR_DAILY_LIMIT` a day for the shop (300), counted before OpenAI is asked.
@@ -380,6 +389,15 @@ log failed statements or error details (`compose.yaml`).
   malformed slugs answer with the translated 404.
 - `?variant=SKU` chooses the variant, as a link, so it works without JavaScript.
 - Each variant has its own picture, linked by `ProductImage.variant`.
+- "Ask Farfoor to write it" is under the card message box, with the gift's own recipient
+  and occasion tags to choose from. Its suggestion is shown as plain text below, and goes
+  into the card only when "Use it" is pressed. A note says the messages come from AI.
+- The gift's form has one server action, `sendGiftForm`, which adds the gift or asks
+  Farfoor by the button's `intent`. Two actions in one form cannot keep their states apart
+  without JavaScript, and React takes the name of a button that has an action of its own.
+  A hidden add button comes first, so that Enter in the form adds the gift.
+- Without JavaScript the form comes back with what was chosen and typed, and "Use it" is a
+  request of its own.
 
 ## Product
 
@@ -387,7 +405,7 @@ log failed statements or error details (`compose.yaml`).
 - English and Arabic, with right-to-left layout
 - Guest checkout; no shopper accounts in the first version
 - Admin dashboard with a read-only demo login
-- Farfoor chatbot (model `gpt-6-luna`), which suggests gifts
+- Farfoor chatbot (model `gpt-6-luna`), which suggests gifts and writes card messages
 
 ## Production
 

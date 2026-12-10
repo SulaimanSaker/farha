@@ -27,7 +27,7 @@ gifts are samples, and the orders you can fill the dashboard with are invented.
 - A demo login that can look at everything and change nothing, with personal details masked
 
 **In progress:** Farfoor (فرفور), a gift-finding chatbot. Its chat page suggests gifts from
-the shop; the card message writer comes next. **Planned:** deployment to AWS.
+the shop, and it writes card messages on a gift's page. **Planned:** deployment to AWS.
 
 ![A gift's page](docs/screenshots/product-en.png)
 

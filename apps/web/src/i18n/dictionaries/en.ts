@@ -125,6 +125,16 @@ const farfoorFieldErrors = {
   TOO_LONG_START: 'With your choices, this is too long. Please shorten your message.',
 };
 
+// Why Farfoor wrote no card message, by the API's error codes.
+const cardErrors = {
+  FARFOOR_UNAVAILABLE:
+    "Farfoor can't write a message just now. Please try again later, or write your own.",
+  FARFOOR_DAILY_LIMIT: 'Farfoor has written all it can for today. Please write your own.',
+  TOO_MANY_REQUESTS: 'You have asked Farfoor many times. Please wait a while and try again.',
+  PRODUCT_NOT_FOUND: 'This gift is no longer sold.',
+  UNAVAILABLE: "Farfoor can't write a message just now. Please try again later, or write your own.",
+};
+
 /** English text. It defines which entries every other language must provide. */
 export const en = {
   siteTitle: 'Farha: gifts that bring joy',
@@ -533,6 +543,15 @@ export const en = {
   farfoorFull: 'This chat is full. Start over to keep looking.',
   farfoorFieldErrors,
   farfoorErrors,
+
+  cardAsk: 'Ask Farfoor to write it',
+  cardAskAgain: 'Write another',
+  cardWriting: 'Farfoor is writing…',
+  cardSuggestion: 'Farfoor suggests',
+  cardUse: 'Use it',
+  cardUsed: "Farfoor's message is now in your card. You can change it.",
+  cardNotice: "Farfoor's messages come from AI. Read one before you use it.",
+  cardErrors,
 };
 
 export type Dictionary = typeof en;

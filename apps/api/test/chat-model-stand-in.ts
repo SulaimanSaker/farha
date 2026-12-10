@@ -7,6 +7,8 @@ import {
   type ChatStep,
   type NewChat,
   type NextStep,
+  type Writing,
+  type Written,
 } from '../src/farfoor/chat-model.js';
 
 const usage = { inputTokens: 100, outputTokens: 10 };
@@ -35,12 +37,19 @@ export const answer = (reply: string, slugs: string[] = []): ChatStep => ({
 
 export const refusal = (): ChatStep => ({ type: 'refused', usage });
 
+export const written = (text: string): Written => ({ type: 'text', text, usage });
+
+export const refusedToWrite = (): Written => ({ type: 'refused', usage });
+
 export class ChatModelStandIn implements ChatModel {
   readonly moderated: string[][] = [];
   readonly chats: NewChat[] = [];
   readonly steps: NextStep[] = [];
+  readonly writings: Omit<Writing, 'signal'>[] = [];
   /** The steps to give, in turn. The last one is repeated. */
   script: ChatStep[] = [answer('Hello!')];
+  /** The texts to write, in turn. The last one is repeated. */
+  writes: Written[] = [written('Happy birthday!')];
   flagged = false;
   moderationFails = false;
   /** While set, every step fails with it. */
@@ -53,6 +62,8 @@ export class ChatModelStandIn implements ChatModel {
     this.chats.length = 0;
     this.steps.length = 0;
     this.script = [answer('Hello!')];
+    this.writings.length = 0;
+    this.writes = [written('Happy birthday!')];
     this.flagged = false;
     this.moderationFails = false;
     this.failure = null;
@@ -89,5 +100,15 @@ export class ChatModelStandIn implements ChatModel {
         return next as ChatStep;
       },
     };
+  }
+
+  async write({ signal, ...writing }: Writing): Promise<Written> {
+    this.writings.push(writing);
+    if (this.failure) throw new ChatModelError(this.failure);
+    if (this.silent) {
+      await new Promise((resolve) => signal.addEventListener('abort', resolve));
+      throw new ChatModelError('timeout');
+    }
+    return this.writes[Math.min(this.writings.length - 1, this.writes.length - 1)] as Written;
   }
 }

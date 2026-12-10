@@ -35,6 +35,12 @@ async function loadWraps(locale: Locale): Promise<WrapOption[] | null> {
   }
 }
 
+/** The gift's own people and occasions, for Farfoor's card message. */
+const cardTagsOf = ({ tags }: ProductDetail) => ({
+  recipients: tags.filter((tag) => tag.type === 'recipient'),
+  occasions: tags.filter((tag) => tag.type === 'occasion'),
+});
+
 /** Asked once per request, for both the page and its title. */
 const loadProduct = cache(async (slug: string, locale: Locale) => {
   try {
@@ -154,9 +160,11 @@ function Details({
           <AddToBox
             key={product.slug}
             locale={locale}
+            product={product.slug}
             sku={variant.sku}
             inStock={variant.inStock}
             wraps={wraps}
+            cardTags={cardTagsOf(product)}
           />
         )}
       </div>

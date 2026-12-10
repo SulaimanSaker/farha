@@ -13,6 +13,16 @@ export const field = (page: Page, id: string) => page.locator(`#${id}`);
 export const fieldError = (page: Page, id: string) => page.locator(`#${id}-error`);
 export const placeButton = (page: Page) => main(page).locator('form button[type=submit]');
 export const said = (page: Page) => main(page).getByRole('alert').filter({ hasText: /./ });
+/**
+ * A gift's own button, by its words: Farfoor's buttons are in the same form. Its status
+ * line comes after Farfoor's.
+ */
+export const addButton = (page: Page) =>
+  main(page).getByRole('button', {
+    name: /^(Add to gift box|Adding…|Sold out|أضف إلى صندوق الهدايا|جارٍ الإضافة…|نفدت الكمية)$/,
+  });
+export const addStatus = (page: Page) => main(page).locator('form [role=status]').last();
+export const addAlert = (page: Page) => main(page).locator('form [role=alert]').last();
 export const boxLink = (page: Page) =>
   page.getByRole('banner').getByRole('link', { name: /Gift box|صندوق الهدايا/ });
 
@@ -36,8 +46,8 @@ export async function ready(page: Page) {
 export async function addGift(page: Page, slug: string, lang = 'en', quantity?: string) {
   await page.goto(`/${lang}/products/${slug}`);
   if (quantity) await main(page).locator('select[name=quantity]').selectOption(quantity);
-  await main(page).locator('form button').click();
-  await expect(main(page).locator('form [role=status]')).toContainText(/Added|أُضيفت/);
+  await addButton(page).click();
+  await expect(addStatus(page)).toContainText(/Added|أُضيفت/);
 }
 
 export async function openCheckout(page: Page, lang = 'en') {

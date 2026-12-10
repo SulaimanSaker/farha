@@ -3,7 +3,7 @@ import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { describeError } from '../common/describe-error.js';
-import { ChatModelError, type NewChat } from './chat-model.js';
+import { ChatModelError, type NewChat, type Writing } from './chat-model.js';
 import { OpenAiChatModel } from './openai-chat-model.js';
 
 const KEY = 'sk-test-secret-key';
@@ -305,5 +305,78 @@ describe('moderation', () => {
     const error = await failureOf(model.isFlagged(['one', 'two'], signal()));
 
     expect(error.code).toBe('moderation_incomplete');
+  });
+});
+
+describe('writing a card message', () => {
+  const writing = (): Writing => ({
+    instructions: 'Write a card.',
+    input: 'Gift: Mug',
+    safetyId: 'abc123',
+    signal: signal(),
+  });
+
+  it('asks for one text, unstored, bounded and with no tools', async () => {
+    answers = [response([said({ message: 'Happy birthday!' })])];
+
+    const result = await model.write(writing());
+
+    expect(result).toEqual({
+      type: 'text',
+      text: 'Happy birthday!',
+      usage: { inputTokens: 120, outputTokens: 30 },
+    });
+    expect(requests[0]?.path).toBe('/v1/responses');
+    expect(requests[0]?.body).toMatchObject({
+      model: 'gpt-6-luna',
+      instructions: 'Write a card.',
+      input: 'Gift: Mug',
+      store: false,
+      reasoning: { effort: 'low' },
+      max_output_tokens: 500,
+      text: { format: { type: 'json_schema', name: 'farfoor_card_message', strict: true } },
+      safety_identifier: 'abc123',
+    });
+    expect(requests[0]?.body).not.toHaveProperty('tools');
+  });
+
+  it.each([
+    ['a refusal', response([message({ type: 'refusal', refusal: 'No.' })])],
+    [
+      'a content filter',
+      response([], { status: 'incomplete', incomplete_details: { reason: 'content_filter' } }),
+    ],
+  ])('reports %s as refused', async (_case, answer) => {
+    answers = [answer];
+
+    expect((await model.write(writing())).type).toBe('refused');
+  });
+
+  it.each([
+    [
+      'a text cut off',
+      response([], { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }),
+      'incomplete_max_output_tokens',
+    ],
+    ['a text of the wrong shape', response([said({ reply: 'Hi' })]), 'unreadable_answer'],
+    [
+      'a text that is not JSON',
+      response([message({ type: 'output_text', text: 'Hi!', annotations: [] })]),
+      'unreadable_answer',
+    ],
+    ['an error', { status: 500, body: { error: { message: `Key ${KEY}` } } }, 'status_500'],
+  ])('fails on %s, with a code only', async (_case, answer, code) => {
+    answers = [answer];
+
+    const error = await failureOf(model.write(writing()));
+
+    expect(error.code).toBe(code);
+    expect(describeError(error)).not.toContain(KEY);
+  });
+
+  it('gives up when no answer comes in time', async () => {
+    const error = await failureOf(model.write({ ...writing(), signal: AbortSignal.timeout(50) }));
+
+    expect(error.code).toBe('timeout');
   });
 });

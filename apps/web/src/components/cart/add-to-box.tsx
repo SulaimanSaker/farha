@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
-import { addToBox } from '../../cart/actions';
+import { useActionState, useRef, useState } from 'react';
+import { sendGiftForm } from '../../cart/gift-form';
 import { MAX_MESSAGE_LENGTH } from '../../cart/state';
 import { keepingInput } from '../../cart/submit';
 import type { Locale } from '../../i18n/config';
 import { getDictionary } from '../../i18n/dictionaries';
 import { formatCount, formatNumber } from '../../i18n/format';
+import { CardMessageHelper, type CardTags } from '../farfoor/card-message-helper';
 import { LinkPending } from '../link-pending';
 import { QuantitySelect } from './quantity-select';
 import { ERROR, MAIN_BUTTON } from './styles';
@@ -19,22 +20,41 @@ export interface WrapOption {
   price: string;
 }
 
-/** Wrap, card message and quantity of one variant. Works without JavaScript. */
+/**
+ * Wrap, card message and quantity of one variant, and Farfoor to write the message. Works
+ * without JavaScript.
+ */
 export function AddToBox({
   locale,
+  product,
   sku,
   inStock,
   wraps,
+  cardTags,
 }: {
   locale: Locale;
+  product: string;
   sku: string;
   inStock: boolean;
   /** Null when the wraps could not be loaded. */
   wraps: WrapOption[] | null;
+  cardTags: CardTags;
 }) {
   const text = getDictionary(locale);
-  const [state, action, pending] = useActionState(addToBox, null);
-  const [message, setMessage] = useState(state?.values.message ?? '');
+  const [sent, action, sending] = useActionState(sendGiftForm, null);
+  // Which button is waiting: adding the gift, or Farfoor writing.
+  const [asked, setAsked] = useState<'add' | 'write'>('add');
+  const pending = sending && asked === 'add';
+  const writing = sending && asked === 'write';
+  const state = sent?.add ?? null;
+  const card = sent?.card ?? null;
+  // What the form held when Farfoor was asked, for a page loaded with the answer, as
+  // without JavaScript. Later answers do not reset fields the shopper may have changed.
+  const [cardOnLoad] = useState(card);
+  const values = state?.values ?? cardOnLoad?.values;
+  const [message, setMessage] = useState(values?.message ?? '');
+  const [usedFor, setUsedFor] = useState<string | null>(null);
+  const messageBox = useRef<HTMLTextAreaElement>(null);
   // What was said about another variant does not belong to this one.
   const said = !pending && state?.values.sku === sku ? state : null;
   const error = said?.status === 'error' ? said.error : null;
@@ -45,10 +65,17 @@ export function AddToBox({
     <form
       action={action}
       onSubmit={keepingInput((form) => {
-        if (!pending) action(form);
+        if (sending) return;
+        setAsked(form.get('intent') === 'write' ? 'write' : 'add');
+        action(form);
       })}
       className="flex flex-col gap-5"
     >
+      {/*
+        The button that Enter in a field presses is the form's first: adding the gift, not
+        Farfoor's, which comes before the gift's own button.
+      */}
+      <button type="submit" hidden disabled={!inStock} />
       <input type="hidden" name="lang" value={locale} />
       <input type="hidden" name="sku" value={sku} />
 
@@ -67,7 +94,7 @@ export function AddToBox({
                   // So that a withdrawn choice is not silently replaced by no wrap.
                   required
                   value={wrap.slug}
-                  defaultChecked={(state?.values.wrap ?? '') === wrap.slug}
+                  defaultChecked={(values?.wrap ?? '') === wrap.slug}
                   className="accent-grape size-5"
                 />
                 <span>{wrap.name}</span>
@@ -85,12 +112,14 @@ export function AddToBox({
           {text.messageLabel}
         </label>
         <textarea
+          ref={messageBox}
           id="card-message"
           name="message"
           rows={3}
           dir="auto"
-          maxLength={MAX_MESSAGE_LENGTH}
-          defaultValue={state?.values.message ?? ''}
+          // Counted by the browser in UTF-16 units, so room for a message used as it is.
+          maxLength={Math.max(MAX_MESSAGE_LENGTH, usedFor?.length ?? 0)}
+          defaultValue={values?.message ?? ''}
           onChange={(event) => setMessage(event.target.value)}
           placeholder={text.messagePlaceholder}
           aria-invalid={messageError || undefined}
@@ -112,17 +141,33 @@ export function AddToBox({
             </p>
           </figure>
         )}
+        <CardMessageHelper
+          product={product}
+          tags={cardTags}
+          state={card}
+          writing={writing}
+          busy={sending}
+          usedNow={usedFor !== null && usedFor === card?.suggestion}
+          onUse={(suggestion) => {
+            if (messageBox.current) messageBox.current.value = suggestion;
+            setMessage(suggestion);
+            setUsedFor(suggestion);
+            messageBox.current?.focus();
+          }}
+          text={text}
+        />
       </div>
 
       {/* One block, so that the empty message areas take no room. */}
       <div>
         <div className="flex flex-wrap items-center gap-4">
-          <QuantitySelect label={text.quantityLabel} value={state?.values.quantity || 1} />
+          <QuantitySelect label={text.quantityLabel} value={values?.quantity || 1} />
           <button
             type="submit"
             disabled={!inStock}
             // Not "disabled" while sending: that would drop the keyboard focus.
-            aria-disabled={pending || undefined}
+            // While Farfoor writes too: a press then would do nothing.
+            aria-disabled={sending || undefined}
             className={`${MAIN_BUTTON} grow disabled:cursor-not-allowed disabled:opacity-60`}
           >
             {!inStock ? text.soldOut : pending ? text.adding : text.addToBox}

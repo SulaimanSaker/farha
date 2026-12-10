@@ -36,7 +36,7 @@ Products and tags are linked many-to-many.
 | Order tracking | `POST /orders/track` (order number and email), `GET /orders/latest` |
 | Auth | `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | Admin | `/admin/stats`, `/admin/products` (with variants and stock), `/admin/orders` |
-| Farfoor | `POST /farfoor/messages` |
+| Farfoor | `POST /farfoor/messages`, `POST /farfoor/card-message` |
 
 ## Rules
 

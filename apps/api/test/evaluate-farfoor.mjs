@@ -1,4 +1,5 @@
-// Asks the real model a set of questions, so that a person can judge the answers. It costs
+// Asks the real model a set of questions and card messages, so that a person can judge the
+// answers. It costs
 // a little money, so it runs only by hand and never in CI. It reads the catalog from the
 // development database and does not count against the shop's daily limit.
 //
@@ -9,7 +10,9 @@ import { writeFile } from 'node:fs/promises';
 import process from 'node:process';
 import { readEnv } from '../dist/config/env.js';
 import { ormOptions } from '../dist/database/orm-options.js';
+import { Product, Tag } from '../dist/catalog/entities/index.js';
 import { askFarfoor } from '../dist/farfoor/ask-farfoor.js';
+import { writeCardMessage } from '../dist/farfoor/card-message.js';
 import { ANSWER_TIMEOUT_MS } from '../dist/farfoor/farfoor-limits.js';
 import { OpenAiChatModel } from '../dist/farfoor/openai-chat-model.js';
 
@@ -45,6 +48,16 @@ const CONVERSATIONS = {
     ['A gift for a kid, please'],
   ],
 };
+
+// Card messages: a gift, and the recipient and occasion tags a shopper may choose.
+const CARDS = [
+  ['cozy-candle-set', 'mom', 'birthday'],
+  ['hand-painted-mug', 'friend', 'thank-you'],
+  ['wooden-building-blocks', 'kid', 'eid'],
+  ['star-map-poster', 'partner', 'wedding'],
+  ['baby-welcome-basket', null, 'new-baby'],
+  ['tea-tasting-box', null, null],
+];
 
 const effort = process.argv[2] ?? 'low';
 if (effort !== 'low' && effort !== 'none') throw new Error('The effort is "low" or "none"');
@@ -94,6 +107,55 @@ for (const [lang, conversations] of Object.entries(CONVERSATIONS)) {
         process.stderr.write(`Failed: ${code}\n`);
         break;
       }
+    }
+  }
+}
+const tagName = async (type, slug, lang) => {
+  if (!slug) return null;
+  const tag = await orm.em.fork().findOneOrFail(Tag, { type, slug });
+  return lang === 'ar' ? tag.nameAr : tag.nameEn;
+};
+
+report.push('# Card messages', '');
+for (const lang of ['en', 'ar']) {
+  for (const [slug, recipient, occasion] of CARDS) {
+    const gift = await orm.em.fork().findOneOrFail(Product, { slug });
+    const request = {
+      gift: {
+        name: lang === 'ar' ? gift.nameAr : gift.nameEn,
+        description: lang === 'ar' ? gift.descriptionAr : gift.descriptionEn,
+      },
+      recipient: await tagName('recipient', recipient, lang),
+      occasion: await tagName('occasion', occasion, lang),
+      lang,
+      safetyId: null,
+    };
+    report.push(
+      `## ${lang}: ${request.gift.name}, for ${request.recipient ?? 'anyone'}, ${request.occasion ?? 'any occasion'}`,
+      '',
+    );
+    const started = Date.now();
+    totals.messages += 1;
+    try {
+      const { message, usage } = await writeCardMessage(
+        model,
+        request,
+        AbortSignal.timeout(ANSWER_TIMEOUT_MS),
+      );
+      const ms = Date.now() - started;
+      totals.ms += ms;
+      totals.inputTokens += usage.inputTokens;
+      totals.outputTokens += usage.outputTokens;
+      report.push(`**Card:** ${message}`, '');
+      report.push(
+        `_${ms} ms, ${[...message].length} characters, ${usage.inputTokens} tokens in, ${usage.outputTokens} out_`,
+        '',
+      );
+    } catch (error) {
+      totals.failed += 1;
+      const code = error.code ?? error.constructor.name;
+      report.push(`**FAILED:** ${code}`, '');
+      process.stderr.write(`Failed: ${code}\n`);
     }
   }
 }

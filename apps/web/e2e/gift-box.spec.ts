@@ -1,11 +1,12 @@
 // Each test has its own browser, and so its own gift box. Boxes hold no stock, so the
 // tests cannot take it from each other.
 import { expect, type Page, test } from '@playwright/test';
+import { addAlert, addButton, addStatus } from './ordering';
 
 const candle = '/en/products/cozy-candle-set';
 
 const form = (page: Page) => page.getByRole('main').locator('form');
-const addButton = (page: Page) => form(page).getByRole('button');
+
 const message = (page: Page) => page.getByLabel(/Your card message|رسالة البطاقة/);
 const quantity = (page: Page) => page.getByRole('main').getByLabel(/^(Quantity|الكمية)/);
 const lines = (page: Page) => page.getByRole('main').getByRole('listitem');
@@ -33,7 +34,7 @@ async function open(page: Page, path: string) {
 async function addCandle(page: Page) {
   await open(page, candle);
   await addButton(page).click();
-  await expect(form(page).getByRole('status')).toContainText('Added to your gift box.');
+  await expect(addStatus(page)).toContainText('Added to your gift box.');
 }
 
 const overflow = (page: Page) =>
@@ -51,7 +52,7 @@ test('takes a gift with wrap and a message', { tag: '@phone' }, async ({ page, c
   await quantity(page).selectOption('2');
   await addButton(page).click();
 
-  await expect(form(page).getByRole('status')).toContainText('In your box: 2 gifts.');
+  await expect(addStatus(page)).toContainText('In your box: 2 gifts.');
   await expect(boxLink(page)).toHaveAccessibleName(/^Gift box\s*\(?\s*2\s*\)?$/);
   // What was chosen stays, to add it again.
   await expect(message(page)).toHaveValue('Happy birthday, Mum!');
@@ -98,12 +99,18 @@ test('works with the keyboard, keeping its place', async ({ page }) => {
   await open(page, candle);
   await message(page).focus();
   await page.keyboard.type('For you');
+  // Past Farfoor's choices and button, which come after the message.
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Who is it for?')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Ask Farfoor to write it' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(quantity(page)).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
 
-  await expect(form(page).getByRole('status')).toContainText('Added to your gift box.');
+  await expect(addStatus(page)).toContainText('Added to your gift box.');
   await expect(addButton(page)).toBeFocused();
 
   await page.goto('/en/gift-box');
@@ -119,7 +126,7 @@ test('keeps the box in the other language', async ({ page }) => {
   await open(page, '/ar/products/cozy-candle-set');
   await page.getByRole('radio', { name: /علبة بشريط/ }).check();
   await addButton(page).click();
-  await expect(form(page).getByRole('status')).toContainText('أُضيفت الهدية');
+  await expect(addStatus(page)).toContainText('أُضيفت الهدية');
 
   await boxLink(page).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -140,11 +147,11 @@ test('says why a gift was not added, and keeps what was typed', async ({ page })
   await message(page).fill('Ten of these');
   await quantity(page).selectOption('10');
   await addButton(page).click();
-  await expect(form(page).getByRole('status')).toContainText('10 gifts');
+  await expect(addStatus(page)).toContainText('10 gifts');
 
   await addButton(page).click();
 
-  await expect(form(page).getByRole('alert')).toContainText('at most 10');
+  await expect(addAlert(page)).toContainText('at most 10');
   await expect(message(page)).toHaveValue('Ten of these');
   await expect(quantity(page)).toHaveValue('10');
   await expect(page.getByRole('radio', { name: /Confetti paper/ })).toBeChecked();
@@ -155,11 +162,11 @@ test('refuses more than there are, on the page and in the box', async ({ page })
   await open(page, '/en/products/mini-plant-kit');
   await quantity(page).selectOption('10');
   await addButton(page).click();
-  await expect(form(page).getByRole('alert')).toContainText('not have that many');
+  await expect(addAlert(page)).toContainText('not have that many');
 
   await quantity(page).selectOption('1');
   await addButton(page).click();
-  await expect(form(page).getByRole('status')).toContainText('Added');
+  await expect(addStatus(page)).toContainText('Added');
 
   await page.goto('/en/gift-box');
   await ready(page);
@@ -180,7 +187,7 @@ test('keeps a typed message while the variant changes', async ({ page }) => {
 
   await expect(message(page)).toHaveValue('Still here');
   await addButton(page).click();
-  await expect(form(page).getByRole('status')).toContainText('Added');
+  await expect(addStatus(page)).toContainText('Added');
   await page.goto('/en/gift-box');
   await expect(lines(page)).toContainText('Option: Mint');
 });
@@ -207,10 +214,11 @@ test('changes, refuses and removes in Arabic, with the keyboard', async ({ page 
   await open(page, '/ar/products/cozy-candle-set');
   await message(page).focus();
   await page.keyboard.type('لكِ');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  // Past Farfoor's two choices and button, then the quantity, to the gift's button.
+  for (let presses = 0; presses < 5; presses += 1) await page.keyboard.press('Tab');
+  await expect(addButton(page)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(form(page).getByRole('status')).toContainText('أُضيفت الهدية');
+  await expect(addStatus(page)).toContainText('أُضيفت الهدية');
 
   await page.goto('/ar/gift-box');
   await ready(page);
@@ -223,7 +231,7 @@ test('changes, refuses and removes in Arabic, with the keyboard', async ({ page 
   await open(page, '/ar/products/cozy-candle-set');
   await message(page).fill('لكِ');
   await addButton(page).click();
-  await expect(form(page).getByRole('alert')).toContainText('الحد الأقصى 10');
+  await expect(addAlert(page)).toContainText('الحد الأقصى 10');
   await expect(message(page)).toHaveValue('لكِ');
 
   await page.goto('/ar/gift-box');
@@ -245,7 +253,7 @@ for (const lang of ['en', 'ar']) {
       await message(page).fill('a'.repeat(120));
       await quantity(page).selectOption('10');
       await addButton(page).click();
-      await expect(form(page).getByRole('status')).toContainText('10');
+      await expect(addStatus(page)).toContainText('10');
       expect(await overflow(page)).toBeLessThanOrEqual(0);
 
       await page.goto(`/${lang}/gift-box`);
@@ -264,7 +272,7 @@ test.describe('without JavaScript', () => {
     await message(page).fill('No scripts here');
     await addButton(page).click();
 
-    await expect(form(page).getByRole('status')).toContainText('In your box: 1 gift.');
+    await expect(addStatus(page)).toContainText('In your box: 1 gift.');
     await expect(message(page)).toHaveValue('No scripts here');
     await expect(boxLink(page)).toHaveAccessibleName(/1/);
 
@@ -285,7 +293,7 @@ test.describe('without JavaScript', () => {
   test('adds, changes and removes in Arabic too', async ({ page }) => {
     await page.goto('/ar/products/cozy-candle-set');
     await addButton(page).click();
-    await expect(form(page).getByRole('status')).toContainText('أُضيفت الهدية');
+    await expect(addStatus(page)).toContainText('أُضيفت الهدية');
 
     await page.goto('/ar/gift-box');
     await quantity(page).selectOption('2');
@@ -303,7 +311,7 @@ test.describe('without JavaScript', () => {
     await quantity(page).selectOption('10');
     await addButton(page).click();
 
-    await expect(form(page).getByRole('alert')).toContainText('not have that many');
+    await expect(addAlert(page)).toContainText('not have that many');
     await expect(message(page)).toHaveValue('Keep me');
     await expect(quantity(page)).toHaveValue('10');
   });

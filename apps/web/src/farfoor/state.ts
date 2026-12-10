@@ -1,5 +1,6 @@
 // What the Farfoor page holds, and what its form sends back.
 import type { ProductSummary } from '../api/catalog';
+import type { AddValues } from '../cart/state';
 import type { Dictionary } from '../i18n/dictionaries/en';
 
 /** The API's limits (apps/api/src/farfoor/farfoor-limits.ts). */
@@ -45,3 +46,18 @@ export const NOTHING_TYPED: Typed = { text: '', recipient: '', occasion: '', bud
 
 export const questionsIn = (conversation: Said[]) =>
   conversation.filter((said) => said.from === 'shopper').length;
+
+export type CardError = keyof Dictionary['cardErrors'];
+
+/** What the card message helper sends back. */
+export type CardState = null | {
+  /** What the gift's form held, so that a form without JavaScript can show it again. */
+  values: AddValues;
+  recipient: string;
+  occasion: string;
+  /** Farfoor's message, not yet in the card: only a press puts it there. */
+  suggestion: string | null;
+  /** True when the suggestion was just put in the card. */
+  used: boolean;
+  error: CardError | null;
+};

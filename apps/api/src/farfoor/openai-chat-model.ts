@@ -9,6 +9,8 @@ import {
   type NewChat,
   type NextStep,
   type Usage,
+  type Writing,
+  type Written,
 } from './chat-model.js';
 
 const MODEL = 'gpt-6-luna';
@@ -30,6 +32,13 @@ const ANSWER_SCHEMA = {
     },
   },
   required: ['reply', 'gifts'],
+  additionalProperties: false,
+};
+
+const CARD_MESSAGE_SCHEMA = {
+  type: 'object',
+  properties: { message: { type: 'string', description: 'The card message, on one line.' } },
+  required: ['message'],
   additionalProperties: false,
 };
 
@@ -95,6 +104,39 @@ export class OpenAiChatModel implements ChatModel {
     };
   }
 
+  async write({ instructions, input, safetyId, signal }: Writing): Promise<Written> {
+    let response: Response;
+    try {
+      response = await this.client.responses.create(
+        {
+          model: MODEL,
+          instructions,
+          input,
+          store: false,
+          reasoning: { effort: this.effort },
+          max_output_tokens: MAX_OUTPUT_TOKENS,
+          text: {
+            format: {
+              type: 'json_schema',
+              name: 'farfoor_card_message',
+              schema: CARD_MESSAGE_SCHEMA,
+              strict: true,
+            },
+          },
+          ...(safetyId && { safety_identifier: safetyId }),
+        },
+        { signal },
+      );
+    } catch (error) {
+      throw toChatModelError(error, signal);
+    }
+    try {
+      return toWritten(response, signal);
+    } catch (error) {
+      throw toChatModelError(error, signal);
+    }
+  }
+
   private async ask(
     { instructions, searchParameters, safetyId }: NewChat,
     input: ResponseInputItem[],
@@ -140,38 +182,64 @@ export class OpenAiChatModel implements ChatModel {
   }
 }
 
-function toStep(response: Response, signal: AbortSignal): ChatStep {
-  const usage: Usage = {
-    inputTokens: response.usage?.input_tokens ?? 0,
-    outputTokens: response.usage?.output_tokens ?? 0,
-  };
+const usageOf = (response: Response): Usage => ({
+  inputTokens: response.usage?.input_tokens ?? 0,
+  outputTokens: response.usage?.output_tokens ?? 0,
+});
+
+/** False when the provider's filter stopped the reply. Throws when it did not finish. */
+function finished(response: Response, signal: AbortSignal): boolean {
   const reason = response.incomplete_details?.reason;
-  if (reason === 'content_filter') return { type: 'refused', usage };
+  if (reason === 'content_filter') return false;
   if (response.status !== 'completed') {
     const code = reason ? `incomplete_${reason}` : (response.error?.code ?? 'not_completed');
     throw toChatModelError({ code }, signal);
   }
+  return true;
+}
+
+/** The text of the last message, or null when the model refused. */
+function lastMessage(response: Response): string | null {
+  // Only the last message: remarks can come before the answer.
+  const content = response.output.findLast((item) => item.type === 'message')?.content ?? [];
+  if (content.some((part) => part.type === 'refusal')) return null;
+  return content.map((part) => (part.type === 'output_text' ? part.text : '')).join('');
+}
+
+function toStep(response: Response, signal: AbortSignal): ChatStep {
+  const usage = usageOf(response);
+  if (!finished(response, signal)) return { type: 'refused', usage };
 
   const call = response.output.find((item) => item.type === 'function_call');
   if (call) {
     if (call.name !== SEARCH_TOOL) throw new ChatModelError('unknown_tool');
     return { type: 'search', arguments: call.arguments, usage };
   }
-  // Only the last message: remarks can come before the answer.
-  const content = response.output.findLast((item) => item.type === 'message')?.content ?? [];
-  if (content.some((part) => part.type === 'refusal')) return { type: 'refused', usage };
-  const text = content.map((part) => (part.type === 'output_text' ? part.text : '')).join('');
+  const text = lastMessage(response);
+  if (text === null) return { type: 'refused', usage };
   return { type: 'answer', ...parseAnswer(text), usage };
 }
 
-function parseAnswer(text: string): { reply: string; slugs: string[] } {
-  let answer: unknown;
+function toWritten(response: Response, signal: AbortSignal): Written {
+  const usage = usageOf(response);
+  if (!finished(response, signal)) return { type: 'refused', usage };
+  const text = lastMessage(response);
+  if (text === null) return { type: 'refused', usage };
+  const { message } = readJson(text) as { message?: unknown };
+  if (typeof message !== 'string') throw new ChatModelError('unreadable_answer');
+  return { type: 'text', text: message, usage };
+}
+
+function readJson(text: string): object {
   try {
-    answer = JSON.parse(text);
+    return (JSON.parse(text) as object | null) ?? {};
   } catch {
     throw new ChatModelError('unreadable_answer');
   }
-  const { reply, gifts } = (answer ?? {}) as { reply?: unknown; gifts?: unknown };
+}
+
+function parseAnswer(text: string): { reply: string; slugs: string[] } {
+  const { reply, gifts } = readJson(text) as { reply?: unknown; gifts?: unknown };
   if (typeof reply !== 'string' || !Array.isArray(gifts)) {
     throw new ChatModelError('unreadable_answer');
   }

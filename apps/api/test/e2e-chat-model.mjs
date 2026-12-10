@@ -2,13 +2,21 @@
 // browser test calls OpenAI. Needs "pnpm build".
 //
 // It searches once with no filters, then suggests the first two gifts found. Its reply
-// says how many turns it was sent, so that a test can see the conversation arrive.
+// says how many turns it was sent, so that a test can see the conversation arrive. A card
+// message names the gift it was asked about, and how many it has written, so that each
+// differs.
 const usage = { inputTokens: 100, outputTokens: 10 };
 
 const REPLIES = {
   en: (turns) => `Here are two ideas (${turns}).`,
   ar: (turns) => `إليك فكرتان (${turns}).`,
 };
+
+const CARDS = {
+  en: (gift, count) => `Enjoy your ${gift}! (${count})`,
+  ar: (gift, count) => `استمتع بهديتك: ${gift} (${count})`,
+};
+let cardsWritten = 0;
 
 export const e2eChatModel = {
   async isFlagged() {
@@ -27,5 +35,12 @@ export const e2eChatModel = {
         return { type: 'answer', reply: reply(turns.length), slugs, usage };
       },
     };
+  },
+
+  async write({ instructions, input }) {
+    const card = instructions.includes('Arabic') ? CARDS.ar : CARDS.en;
+    const gift = input.split('\n')[0].replace('Gift: ', '');
+    cardsWritten += 1;
+    return { type: 'text', text: card(gift, cardsWritten), usage };
   },
 };

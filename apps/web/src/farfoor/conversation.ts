@@ -1,6 +1,7 @@
 // The conversation as the form carries it. The page holds it, so whatever comes back is
 // read as anything at all: what it can change is only the sender's own page.
 import type { ProductSummary } from '../api/catalog';
+import { MAX_MESSAGE_LENGTH } from '../cart/state';
 import type { Locale } from '../i18n/config';
 import { getDictionary } from '../i18n/dictionaries';
 import { formatPrice, joinList } from '../i18n/format';
@@ -36,6 +37,17 @@ export function cleanLine(text: string): string {
 
 /** Counted as the API counts, where an emoji is not two characters. */
 export const countCharacters = (text: string): number => [...text].length;
+
+/**
+ * A card message as the gift box keeps it, or null when the box would change or refuse
+ * it: one line of printable characters, at most 120.
+ */
+export function asCardMessage(text: string): string | null {
+  const trimmed = text.trim();
+  const line = cleanLine(trimmed);
+  if (!line || line !== trimmed) return null;
+  return countCharacters(line) <= MAX_MESSAGE_LENGTH ? line : null;
+}
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

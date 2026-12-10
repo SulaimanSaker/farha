@@ -8,6 +8,8 @@ export const MAX_GIFTS = 3;
 export const MAX_SEARCHES = 2;
 export const MAX_SEARCH_RESULTS = 48;
 export const DESCRIPTION_CHARACTERS = 120;
+/** A card message that would not fit the gift box is asked for once more. */
+export const MAX_CARD_MESSAGE_TRIES = 2;
 /** All the model gets for one message. The web server waits longer than this. */
 export const ANSWER_TIMEOUT_MS = 25_000;
 

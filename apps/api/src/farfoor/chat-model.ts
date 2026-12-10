@@ -39,10 +39,21 @@ export interface Chat {
   next(step: NextStep): Promise<ChatStep>;
 }
 
+/** One short text, asked for with no tools. */
+export interface Writing {
+  instructions: string;
+  input: string;
+  safetyId: string | null;
+  signal: AbortSignal;
+}
+
+export type Written = { usage: Usage } & ({ type: 'text'; text: string } | { type: 'refused' });
+
 export interface ChatModel {
   /** Whether moderation objects to any of the texts. */
   isFlagged(texts: string[], signal: AbortSignal): Promise<boolean>;
   startChat(chat: NewChat): Chat;
+  write(writing: Writing): Promise<Written>;
 }
 
 /**

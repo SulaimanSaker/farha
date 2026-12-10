@@ -97,7 +97,16 @@ describe('a line of the gift box', () => {
 
 describe('the add form', () => {
   const addForm = (inStock: boolean, wraps: [] | null = []) =>
-    renderToStaticMarkup(<AddToBox locale="en" sku="MUG-RED" inStock={inStock} wraps={wraps} />);
+    renderToStaticMarkup(
+      <AddToBox
+        locale="en"
+        product="mug"
+        sku="MUG-RED"
+        inStock={inStock}
+        wraps={wraps}
+        cardTags={{ recipients: [], occasions: [] }}
+      />,
+    );
 
   it('cannot be sent for a sold out variant, and says why', () => {
     expect(addForm(false)).toMatch(/<button type="submit" disabled=""[^>]*>Sold out</);

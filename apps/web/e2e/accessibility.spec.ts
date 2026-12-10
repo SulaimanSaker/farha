@@ -120,6 +120,13 @@ for (const lang of ['en', 'ar'] as const) {
     await main(page).getByRole('button', { name: text.farfoorSend }).click();
     await expect(main(page).getByRole('list', { name: text.farfoorGifts })).toBeVisible();
     await check(page, titled(text.farfoorTitle));
+
+    // A gift's page with Farfoor's card message.
+    await page.goto(`/${lang}/products/hand-painted-mug`);
+    await ready(page);
+    await main(page).getByRole('button', { name: text.cardAsk }).click();
+    await expect(main(page).getByRole('figure', { name: text.cardSuggestion })).toBeVisible();
+    await check(page, titled(MUG[lang]));
   });
 
   // The demo's pages are not the admin's: text in place of forms, and details hidden.

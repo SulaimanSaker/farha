@@ -1,6 +1,8 @@
 // Checking out takes stock, so these order gifts that no other test counts on.
 import { expect, test } from '@playwright/test';
 import {
+  addButton,
+  addStatus,
   asNewVisitor,
   main,
   heading,
@@ -26,8 +28,8 @@ test('goes from the gift box to a placed order', { tag: '@phone' }, async ({ pag
   await page.getByRole('radio', { name: /Ribbon box/ }).check();
   await page.getByLabel('Your card message').fill('Well done!');
   await main(page).locator('select[name=quantity]').selectOption('2');
-  await main(page).locator('form button').click();
-  await expect(main(page).locator('form [role=status]')).toContainText('Added');
+  await addButton(page).click();
+  await expect(addStatus(page)).toContainText('Added');
   await page.goto('/en/gift-box');
 
   await main(page).getByRole('link', { name: 'Go to checkout' }).click();

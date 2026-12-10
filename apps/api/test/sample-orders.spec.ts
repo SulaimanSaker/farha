@@ -165,7 +165,9 @@ describe('writing the sample orders', () => {
     expect(await shape()).toEqual(first);
   });
 
-  it('says there is no catalog when there is none', async () => {
+  // As long as a hook that makes a database gets: under the whole suite that took over the
+  // usual 5 seconds.
+  it('says there is no catalog when there is none', { timeout: 30_000 }, async () => {
     const empty = await createTemporaryDatabase();
     try {
       await empty.orm.migrator.up();

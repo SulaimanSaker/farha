@@ -75,6 +75,8 @@ export default async function HomePage({ params }: PageProps<'/[lang]'>) {
       ) : (
         <LoadError message={text.loadError} retry={text.retry} href={`/${lang}`} />
       )}
+
+      <FarfoorBand locale={lang} text={text} />
     </div>
   );
 }
@@ -131,6 +133,29 @@ function Section({ id, title, children }: { id: string; title: string; children:
         {title}
       </h2>
       {children}
+    </section>
+  );
+}
+
+/** The way to Farfoor, which needs nothing from the catalog. */
+function FarfoorBand({ locale, text }: { locale: Locale; text: Dictionary }) {
+  return (
+    <section
+      aria-labelledby="farfoor"
+      className="bg-sunny flex flex-col items-start gap-6 rounded-[3rem] p-8 md:flex-row md:items-center md:p-12"
+    >
+      <div className="flex flex-1 flex-col gap-3">
+        <h2 id="farfoor" className="font-display text-3xl font-extrabold md:text-4xl">
+          {text.farfoorBandTitle}
+        </h2>
+        <p className="text-lg leading-relaxed">{text.farfoorBandText}</p>
+      </div>
+      <Link
+        href={`/${locale}/farfoor`}
+        className="bg-plum text-cream inline-flex min-h-14 items-center rounded-full px-8 text-lg font-bold"
+      >
+        <LinkPending>{text.farfoorBandLink}</LinkPending>
+      </Link>
     </section>
   );
 }

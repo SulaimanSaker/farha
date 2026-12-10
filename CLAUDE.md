@@ -16,8 +16,8 @@ Phase 5 is complete (`docs/plans/phase-5-admin.md`): staff login and the admin d
 with the overview, orders, products and stock, and a read-only demo.
 Phase 6 is complete (`docs/plans/phase-6-polish.md`): accessibility checks, a title for each
 dashboard page and the README.
-Phase 7 is Farfoor (`docs/plans/phase-7-farfoor.md`, approved), not yet built; step 7A is
-next. Deployment comes last, as phase 8 (`docs/plans/phase-8-deployment.md`, draft). Check
+Phase 7 is Farfoor (`docs/plans/phase-7-farfoor.md`, approved). Step 7A, the API, is built
+and waiting for review; it has been evaluated against the real model. Deployment comes last, as phase 8 (`docs/plans/phase-8-deployment.md`, draft). Check
 the plan before writing code.
 The human reviews each step before it is committed. Update this section when a step ends.
 
@@ -42,9 +42,10 @@ Node 24, pnpm 10 and Docker. First time: copy `.env.example` to `.env`.
 | `pnpm --filter @farha/api admin:create` | Make an admin account; asks for the password in the terminal |
 | `pnpm --filter @farha/api db:seed-orders` | Write about 40 invented orders over the last 14 days for the demo, in place of earlier ones; needs `db:seed` first |
 | `pnpm --filter @farha/api db:remove-sample-orders` | Delete those invented orders and no others |
+| `pnpm --filter @farha/api farfoor:evaluate` | Ask the real model a set of questions; needs `OPENAI_API_KEY` and `db:seed`, and costs a little |
 | `pnpm --filter @farha/api db:create-migration` | Create a migration after an entity change, then add it to `migrations/index.ts` |
 | `node scripts/make-product-illustrations.mjs` | Redraw the sample product images |
-| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`, `/orders/:number/pay`, `/orders/:number/payment-check`, `/orders/track`, `/orders/latest`, `/payments/webhook`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/me`, `/admin/orders`, `/admin/orders/:number`, `/admin/orders/:number/advance`, `/admin/orders/:number/cancel`, `/admin/products`, `/admin/products/:slug`, `/admin/products/:slug/show`, `/admin/products/:slug/hide`, `/admin/products/:slug/variants`, `/admin/products/:slug/variants/:sku`, `/admin/products/:slug/variants/:sku/stock`, `/admin/stats`) |
+| `pnpm dev:api` | Run the API with reload, on port 3001 (`/health`, `/products`, `/tags`, `/gift-wraps`, `/cart`, `/checkout`, `/orders/:number`, `/orders/:number/pay`, `/orders/:number/payment-check`, `/orders/track`, `/orders/latest`, `/payments/webhook`, `/auth/login`, `/auth/demo`, `/auth/logout`, `/auth/me`, `/admin/orders`, `/admin/orders/:number`, `/admin/orders/:number/advance`, `/admin/orders/:number/cancel`, `/admin/products`, `/admin/products/:slug`, `/admin/products/:slug/show`, `/admin/products/:slug/hide`, `/admin/products/:slug/variants`, `/admin/products/:slug/variants/:sku`, `/admin/products/:slug/variants/:sku/stock`, `/admin/stats`, `/farfoor/messages`) |
 | `pnpm dev:web` | Run the web app with reload, on port 3000 (catalog pages need `pnpm dev:api`) |
 | `pnpm lint` | ESLint, warnings fail |
 | `pnpm format` / `pnpm format:check` | Write or check Prettier formatting |

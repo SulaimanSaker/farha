@@ -19,3 +19,6 @@ coverage/
 test-results/
 playwright-report/
 *.log
+
+# Answers from the real model, for reading (pnpm --filter @farha/api farfoor:evaluate)
+farfoor-evaluation-*.md

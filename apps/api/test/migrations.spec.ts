@@ -37,6 +37,7 @@ describe('migrations', () => {
     expect(await tables()).toEqual([
       'cart',
       'cart_item',
+      'farfoor_usage',
       'gift_wrap',
       'order',
       'order_item',

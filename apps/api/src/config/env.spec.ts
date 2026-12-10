@@ -26,6 +26,30 @@ describe('readEnv', () => {
     expect(readEnv({ DATABASE_URL, ...keys, WEB_URL }).stripe?.webUrl).toBe('https://shop.example');
   });
 
+  it('reads the Farfoor settings, and leaves it off without a key', () => {
+    expect(readEnv({ DATABASE_URL, FARFOOR_DAILY_LIMIT: '5' }).farfoor).toBeUndefined();
+    expect(readEnv({ DATABASE_URL, OPENAI_API_KEY: 'sk-abc123' }).farfoor).toEqual({
+      apiKey: 'sk-abc123',
+      dailyLimit: 300,
+    });
+    const settings = { OPENAI_API_KEY: 'sk-abc123', FARFOOR_DAILY_LIMIT: '5' };
+    expect(readEnv({ DATABASE_URL, ...settings }).farfoor?.dailyLimit).toBe(5);
+  });
+
+  it.each(['0', '-1', '2.5', 'many', '100001'])(
+    'refuses to start with a daily limit of "%s"',
+    (FARFOOR_DAILY_LIMIT) => {
+      expect(() => readEnv({ DATABASE_URL, FARFOOR_DAILY_LIMIT })).toThrow('FARFOOR_DAILY_LIMIT');
+    },
+  );
+
+  it('refuses a key with spaces, without repeating it', () => {
+    const read = () => readEnv({ DATABASE_URL, OPENAI_API_KEY: 'sk-abc 123' });
+
+    expect(read).toThrow('OPENAI_API_KEY');
+    expect(read).not.toThrow('sk-abc');
+  });
+
   it('accepts a restricted test key', () => {
     const STRIPE_SECRET_KEY = 'rk_test_abc123';
     expect(readEnv({ DATABASE_URL, ...keys, STRIPE_SECRET_KEY }).stripe).toBeDefined();

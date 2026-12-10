@@ -4,7 +4,8 @@ Built so far: the web app skeleton in both languages, the catalog tables with sa
 data, the catalog API, and the home, shop and product pages (phase 2), and the gift box
 and guest checkout, API and pages (phase 3), and payment and order tracking, API and pages
 (phase 4), and staff login and the admin dashboard with its overview, order and product
-pages (phase 5). Farfoor and production are planned, not built.
+pages (phase 5), and the API of Farfoor (phase 7A). Farfoor's pages and card messages, and
+production, are planned, not built.
 
 ## Overview
 
@@ -15,7 +16,8 @@ Caddy
   ├── Next.js (apps/web)
   └── NestJS (apps/api) ── PostgreSQL
             │
-            └── Stripe (test mode)
+            ├── Stripe (test mode)
+            └── OpenAI (Farfoor)
 ```
 
 ## Catalog API
@@ -221,6 +223,30 @@ Caddy
   unpaid and placed, so they never reach Stripe, give back stock that was not taken, or get
   released by the hold task. `db:remove-sample-orders` deletes the orders with that prefix and a made-up email, and no other.
 
+## Farfoor API
+
+| Endpoint | Does |
+|---|---|
+| `POST /farfoor/messages` `{ turns }` | A reply and up to 3 gifts, in `lang` |
+
+- ADR 0016 holds the design. `turns` is the conversation, oldest first: at most 6, each
+  `{ from: 'shopper' | 'farfoor', text }`, ending with the shopper's. A shopper's text is
+  at most 300 characters and Farfoor's 600. The reply is one line of at most 600.
+- Every turn is moderated, then `gpt-6-luna` may search the catalog twice. Only gifts that
+  a search returned are shown, as the catalog's list shows them.
+- No conversation is stored or logged. `farfoor_usage` holds one count a day.
+- At most 10 messages a minute and 30 in any 24 hours per visitor, counted in memory. A
+  visitor who tries a 31st waits 24 hours from that try.
+- At most `FARFOOR_DAILY_LIMIT` a day for the shop (300), counted before OpenAI is asked.
+  This day starts at midnight in the UAE.
+- `OPENAI_API_KEY`. Without it the shop runs and this answers `FARFOOR_UNAVAILABLE`.
+- Error codes: `FARFOOR_UNAVAILABLE`, `FARFOOR_DAILY_LIMIT`, `FARFOOR_CANNOT_HELP`,
+  `TOO_MANY_REQUESTS`, `VALIDATION_FAILED`.
+- Everything asked of OpenAI goes through one interface (`ChatModel`), so tests use a
+  stand-in. OpenAI's error messages are dropped there and never logged.
+- `pnpm --filter @farha/api farfoor:evaluate` asks the real model a set of questions and
+  writes the answers, times and tokens to a file to read. It costs a little.
+
 ## Tasks
 
 The API runs five tasks every minute, each safe to run twice at once:
@@ -339,7 +365,7 @@ log failed statements or error details (`compose.yaml`).
 - English and Arabic, with right-to-left layout
 - Guest checkout; no shopper accounts in the first version
 - Admin dashboard with a read-only demo login
-- Farfoor chatbot (model `gpt-6-luna`), to be designed later
+- Farfoor chatbot (model `gpt-6-luna`), which suggests gifts
 
 ## Production
 

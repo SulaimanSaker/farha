@@ -117,13 +117,15 @@ and no required dependencies.
 [Prices](https://developers.openai.com/api/docs/pricing) read on 2026-12-07: USD 0.10 for a
 million input tokens and USD 0.50 for a million output tokens. Moderation is free.
 
-| A day with 300 messages | Tokens for each message, assumed | About, per month |
+| A day with 300 messages | Tokens for each message | About, per month |
 |---|---|---|
-| Ordinary messages | 4,000 in, 500 out | USD 6 |
-| Long conversations with 2 searches | 24,000 in, 1,500 out | USD 30 |
+| Measured average (25 messages, 2026-12-10) | 1,300 in, 80 out | USD 1.50 |
+| The largest measured | 3,000 in, 190 out | USD 3.50 |
+| Assumed before measuring, long conversations | 24,000 in, 1,500 out | USD 30 |
 
-These are calculations from assumed sizes, not measurements. Cache writes cost a little more
-than input. Step 7A records the real token counts and this table is corrected.
+Measured with `farfoor:evaluate` at reasoning effort `low`; output tokens include reasoning.
+The averages are of the evaluation's own questions, not of real visitors. Cache writes cost
+a little more than input.
 
 ## Risks and security
 
@@ -195,3 +197,6 @@ README are updated. The phase 8 plan gets the new secret, the running cost and t
   JavaScript and can be reached from anywhere
 - 300 messages a day for the site and 30 for each visitor
 - Add the `openai` package to the API, rather than writing the requests by hand
+- Arabic replies are in Modern Standard Arabic, and address the shopper in the masculine
+  form (2026-12-10)
+- Reasoning effort `low`: `none` was no cheaper and answered worse in the evaluation

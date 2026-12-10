@@ -896,7 +896,9 @@ describe('what is logged and answered when Stripe refuses', () => {
     const second = await createApp(
       { databaseUrl: database.url, host: '127.0.0.1', port: 0, trustedProxies: [], stripe },
       { logger },
-      new StripeGateway(stripe.secretKey, { host: '127.0.0.1', port, protocol: 'http' }),
+      {
+        gateway: new StripeGateway(stripe.secretKey, { host: '127.0.0.1', port, protocol: 'http' }),
+      },
     );
     try {
       await second.listen(0, '127.0.0.1');

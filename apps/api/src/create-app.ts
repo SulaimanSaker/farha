@@ -2,18 +2,17 @@ import 'reflect-metadata';
 import type { INestApplication, NestApplicationOptions } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { AppModule } from './app.module.js';
+import { AppModule, type StandIns } from './app.module.js';
 import type { Env } from './config/env.js';
-import type { PaymentGateway } from './payments/payment-gateway.js';
 
 /** Builds the application the same way for production and for tests. */
 export async function createApp(
   env: Env,
   options: NestApplicationOptions = {},
-  gateway?: PaymentGateway,
+  standIns?: StandIns,
 ): Promise<INestApplication> {
   // The raw body is kept for Stripe's signature, which covers its exact bytes.
-  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(env, gateway), {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule.register(env, standIns), {
     ...options,
     rawBody: true,
   });
